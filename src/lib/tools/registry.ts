@@ -39,6 +39,16 @@ export const tools: ToolMeta[] = [
     featured: true,
     status: "stable",
   },
+  {
+    slug: "json",
+    name: "JSON Formatter & Validator",
+    description:
+      "Validate, pretty-print, and minify JSON with friendly error messages. Runs entirely in the browser.",
+    category: "Data",
+    tags: ["json", "format", "pretty-print", "minify", "validate", "lint"],
+    featured: false,
+    status: "stable",
+  },
 ];
 
 /** All categories present in the registry, in alphabetical order. */
