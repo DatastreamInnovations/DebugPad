@@ -1,0 +1,29 @@
+version: 2
+
+updates:
+  # npm dependencies (repo root)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels:
+      - dependencies
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  # GitHub Actions (pinned to commit SHAs)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels:
+      - ci
+    groups:
+      actions:
+        patterns:
+          - "*"
