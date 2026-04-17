@@ -56,3 +56,8 @@ export function getFeaturedTools(): ToolMeta[] {
 export function getToolBySlug(slug: string): ToolMeta | undefined {
   return tools.find((t) => t.slug === slug);
 }
+
+/** All tools except the one with the given slug. */
+export function getRelatedTools(slug: string): ToolMeta[] {
+  return tools.filter((t) => t.slug !== slug);
+}

@@ -4,6 +4,8 @@ import { useState } from "react";
 import type { DataMode, FormatResult, QueryResult } from "./types";
 import { validateJson, formatJson, minifyJson, executeJsonPath } from "./json-utils";
 import { validateXml, formatXml, minifyXml, executeXPath } from "./xml-utils";
+import { ToolBtn, ToolToggle, ToolNotice } from "@/components/tool-ui";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 
 const SAMPLE_JSON = `{
   "store": {
@@ -49,7 +51,7 @@ export function DataInspectorTool() {
   const [output, setOutput] = useState("");
   const [queryResult, setQueryResult] = useState<QueryResult | null>(null);
   const [status, setStatus] = useState<FormatResult | null>(null);
-  const [copied, setCopied] = useState<string | null>(null);
+  const [copiedKey, copy] = useCopyToClipboard();
 
   function handleModeSwitch(newMode: DataMode) {
     setMode(newMode);
@@ -64,7 +66,7 @@ export function DataInspectorTool() {
     const result = mode === "json" ? formatJson(input) : formatXml(input);
     if (result.ok) {
       setOutput(result.data);
-      setStatus({ ok: true, data: `Valid ${mode.toUpperCase()} — formatted` });
+      setStatus({ ok: true, data: `Valid ${mode.toUpperCase()} \u2014 formatted` });
     } else {
       setOutput("");
       setStatus(result);
@@ -76,7 +78,7 @@ export function DataInspectorTool() {
     const result = mode === "json" ? minifyJson(input) : minifyXml(input);
     if (result.ok) {
       setOutput(result.data);
-      setStatus({ ok: true, data: `Valid ${mode.toUpperCase()} — minified` });
+      setStatus({ ok: true, data: `Valid ${mode.toUpperCase()} \u2014 minified` });
     } else {
       setOutput("");
       setStatus(result);
@@ -117,16 +119,6 @@ export function DataInspectorTool() {
     setStatus(null);
   }
 
-  async function handleCopy(text: string, label: string) {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(label);
-      setTimeout(() => setCopied(null), 1500);
-    } catch {
-      // Clipboard API unavailable
-    }
-  }
-
   const hasInput = input.trim().length > 0;
   const hasQuery = query.trim().length > 0;
   const hasOutput = output.length > 0;
@@ -142,12 +134,12 @@ export function DataInspectorTool() {
           className="inline-flex overflow-hidden rounded-md border border-gray-300"
           role="group"
         >
-          <Toggle active={mode === "json"} onClick={() => handleModeSwitch("json")}>
+          <ToolToggle active={mode === "json"} onClick={() => handleModeSwitch("json")}>
             JSON
-          </Toggle>
-          <Toggle active={mode === "xml"} onClick={() => handleModeSwitch("xml")} divider>
+          </ToolToggle>
+          <ToolToggle active={mode === "xml"} onClick={() => handleModeSwitch("xml")} divider>
             XML
-          </Toggle>
+          </ToolToggle>
         </div>
       </fieldset>
 
@@ -158,12 +150,12 @@ export function DataInspectorTool() {
             {mode === "json" ? "JSON" : "XML"} Input
           </label>
           <div className="flex gap-2">
-            <Btn onClick={() => handleCopy(input, "input")} disabled={!hasInput}>
-              {copied === "input" ? "Copied!" : "Copy"}
-            </Btn>
-            <Btn onClick={handleClear} disabled={!hasInput && !hasOutput}>
+            <ToolBtn onClick={() => copy(input, "input")} disabled={!hasInput}>
+              {copiedKey === "input" ? "Copied!" : "Copy"}
+            </ToolBtn>
+            <ToolBtn onClick={handleClear} disabled={!hasInput && !hasOutput}>
               Clear
-            </Btn>
+            </ToolBtn>
           </div>
         </div>
         <textarea
@@ -179,10 +171,10 @@ export function DataInspectorTool() {
 
       {/* Action buttons */}
       <div className="flex flex-wrap gap-2">
-        <Btn onClick={handleFormat} disabled={!hasInput}>Format</Btn>
-        <Btn onClick={handleMinify} disabled={!hasInput}>Minify</Btn>
-        <Btn onClick={handleValidate} disabled={!hasInput}>Validate</Btn>
-        <Btn onClick={handleSample}>Sample</Btn>
+        <ToolBtn onClick={handleFormat} disabled={!hasInput}>Format</ToolBtn>
+        <ToolBtn onClick={handleMinify} disabled={!hasInput}>Minify</ToolBtn>
+        <ToolBtn onClick={handleValidate} disabled={!hasInput}>Validate</ToolBtn>
+        <ToolBtn onClick={handleSample}>Sample</ToolBtn>
       </div>
 
       {/* Query input */}
@@ -191,9 +183,9 @@ export function DataInspectorTool() {
           <label htmlFor="di-query" className="text-sm font-medium text-gray-700">
             {mode === "json" ? "JSONPath" : "XPath"} Expression
           </label>
-          <Btn onClick={handleRunQuery} disabled={!hasInput || !hasQuery}>
+          <ToolBtn onClick={handleRunQuery} disabled={!hasInput || !hasQuery}>
             Run Query
-          </Btn>
+          </ToolBtn>
         </div>
         <input
           id="di-query"
@@ -215,16 +207,9 @@ export function DataInspectorTool() {
 
       {/* Status message */}
       {status && (
-        <p
-          role="alert"
-          className={
-            status.ok
-              ? "rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700"
-              : "rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-          }
-        >
+        <ToolNotice variant={status.ok ? "success" : "error"}>
           {status.ok ? status.data : status.error}
-        </p>
+        </ToolNotice>
       )}
 
       {/* Output */}
@@ -234,15 +219,15 @@ export function DataInspectorTool() {
             <label htmlFor="di-output" className="text-sm font-medium text-gray-700">
               Output
             </label>
-            <Btn onClick={() => handleCopy(output, "output")}>
-              {copied === "output" ? "Copied!" : "Copy"}
-            </Btn>
+            <ToolBtn onClick={() => copy(output, "output")}>
+              {copiedKey === "output" ? "Copied!" : "Copy"}
+            </ToolBtn>
           </div>
           <textarea
             id="di-output"
             value={output}
             readOnly
-            aria-readonly
+            aria-readonly="true"
             rows={8}
             className="w-full resize-y rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           />
@@ -262,13 +247,13 @@ export function DataInspectorTool() {
               )}
             </h3>
             {queryResult.ok && queryResult.results.length > 0 && (
-              <Btn
+              <ToolBtn
                 onClick={() =>
-                  handleCopy(queryResult.results.join("\n"), "query")
+                  copy(queryResult.results.join("\n"), "query")
                 }
               >
-                {copied === "query" ? "Copied!" : "Copy"}
-              </Btn>
+                {copiedKey === "query" ? "Copied!" : "Copy"}
+              </ToolBtn>
             )}
           </div>
           {queryResult.ok ? (
@@ -287,64 +272,10 @@ export function DataInspectorTool() {
               <p className="text-sm text-gray-500">No matches found.</p>
             )
           ) : (
-            <p
-              role="alert"
-              className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-            >
-              {queryResult.error}
-            </p>
+            <ToolNotice variant="error">{queryResult.error}</ToolNotice>
           )}
         </div>
       )}
-
-      {/* Privacy note */}
-      <p className="text-xs text-gray-400">
-        All processing happens locally in your browser. No data is sent to any
-        server.
-      </p>
     </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Private sub-components                                            */
-/* ------------------------------------------------------------------ */
-
-function Toggle({
-  active,
-  onClick,
-  divider,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  divider?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={[
-        "px-3 py-1.5 text-sm font-medium transition-colors",
-        active
-          ? "bg-gray-900 text-white"
-          : "bg-white text-gray-700 hover:bg-gray-50",
-        divider ? "border-l border-gray-300" : "",
-      ].join(" ")}
-    >
-      {children}
-    </button>
-  );
-}
-
-function Btn(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
-    <button
-      type="button"
-      {...props}
-      className="rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-    />
   );
 }

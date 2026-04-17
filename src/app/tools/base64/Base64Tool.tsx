@@ -8,6 +8,8 @@ import {
   base64DecodeThenGunzipUtf8,
   type Result,
 } from "./lib";
+import { ToolBtn, ToolToggle, ToolNotice } from "@/components/tool-ui";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 
 type Mode = "base64" | "base64-gzip";
 type Direction = "encode" | "decode";
@@ -39,34 +41,16 @@ export function Base64Tool() {
   const [input, setInput] = useState("");
   const [mode, setMode] = useState<Mode>("base64");
   const [direction, setDirection] = useState<Direction>("encode");
-  const [copied, setCopied] = useState<"input" | "output" | null>(null);
+  const [copiedKey, copy] = useCopyToClipboard();
 
   const result = compute(input, mode, direction);
   const output = result.ok ? result.data : "";
   const error = result.ok ? null : result.error;
 
-  async function handleCopy(text: string, source: "input" | "output") {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(source);
-      setTimeout(() => setCopied(null), 1500);
-    } catch {
-      // Clipboard API unavailable
-    }
-  }
-
   function handleSwap() {
     if (!result.ok || !result.data) return;
     setInput(result.data);
     setDirection((d) => (d === "encode" ? "decode" : "encode"));
-  }
-
-  function handleClear() {
-    setInput("");
-  }
-
-  function handleSample() {
-    setInput(getSample(mode, direction));
   }
 
   return (
@@ -81,19 +65,19 @@ export function Base64Tool() {
             className="inline-flex overflow-hidden rounded-md border border-gray-300"
             role="group"
           >
-            <Toggle
+            <ToolToggle
               active={mode === "base64"}
               onClick={() => setMode("base64")}
             >
               Base64
-            </Toggle>
-            <Toggle
+            </ToolToggle>
+            <ToolToggle
               active={mode === "base64-gzip"}
               onClick={() => setMode("base64-gzip")}
               divider
             >
               Base64 + Gzip
-            </Toggle>
+            </ToolToggle>
           </div>
         </fieldset>
 
@@ -105,19 +89,19 @@ export function Base64Tool() {
             className="inline-flex overflow-hidden rounded-md border border-gray-300"
             role="group"
           >
-            <Toggle
+            <ToolToggle
               active={direction === "encode"}
               onClick={() => setDirection("encode")}
             >
               Encode
-            </Toggle>
-            <Toggle
+            </ToolToggle>
+            <ToolToggle
               active={direction === "decode"}
               onClick={() => setDirection("decode")}
               divider
             >
               Decode
-            </Toggle>
+            </ToolToggle>
           </div>
         </fieldset>
       </div>
@@ -132,15 +116,15 @@ export function Base64Tool() {
             Input
           </label>
           <div className="flex gap-2">
-            <Btn
-              onClick={() => handleCopy(input, "input")}
+            <ToolBtn
+              onClick={() => copy(input, "input")}
               disabled={!input}
             >
-              {copied === "input" ? "Copied!" : "Copy"}
-            </Btn>
-            <Btn onClick={handleClear} disabled={!input}>
+              {copiedKey === "input" ? "Copied!" : "Copy"}
+            </ToolBtn>
+            <ToolBtn onClick={() => setInput("")} disabled={!input}>
               Clear
-            </Btn>
+            </ToolBtn>
           </div>
         </div>
         <textarea
@@ -160,14 +144,16 @@ export function Base64Tool() {
 
       {/* Middle actions */}
       <div className="flex gap-2">
-        <Btn onClick={handleSample}>Sample</Btn>
-        <Btn
+        <ToolBtn onClick={() => setInput(getSample(mode, direction))}>
+          Sample
+        </ToolBtn>
+        <ToolBtn
           onClick={handleSwap}
           disabled={!result.ok || !result.data}
           aria-label="Swap input and output"
         >
-          Swap \u2195
-        </Btn>
+          Swap &#x2195;
+        </ToolBtn>
       </div>
 
       {/* Output */}
@@ -179,12 +165,12 @@ export function Base64Tool() {
           >
             Output
           </label>
-          <Btn
-            onClick={() => handleCopy(output, "output")}
+          <ToolBtn
+            onClick={() => copy(output, "output")}
             disabled={!output}
           >
-            {copied === "output" ? "Copied!" : "Copy"}
-          </Btn>
+            {copiedKey === "output" ? "Copied!" : "Copy"}
+          </ToolBtn>
         </div>
         <textarea
           id="b64-output"
@@ -197,63 +183,7 @@ export function Base64Tool() {
       </div>
 
       {/* Error */}
-      {error && (
-        <p
-          role="alert"
-          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-        >
-          {error}
-        </p>
-      )}
-
-      {/* Privacy note */}
-      <p className="text-xs text-gray-400">
-        All processing happens locally in your browser. No data is sent to any
-        server.
-      </p>
+      {error && <ToolNotice variant="error">{error}</ToolNotice>}
     </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Private sub-components                                            */
-/* ------------------------------------------------------------------ */
-
-function Toggle({
-  active,
-  onClick,
-  divider,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  divider?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={[
-        "px-3 py-1.5 text-sm font-medium transition-colors",
-        active
-          ? "bg-gray-900 text-white"
-          : "bg-white text-gray-700 hover:bg-gray-50",
-        divider ? "border-l border-gray-300" : "",
-      ].join(" ")}
-    >
-      {children}
-    </button>
-  );
-}
-
-function Btn(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
-    <button
-      type="button"
-      {...props}
-      className="rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-    />
   );
 }
