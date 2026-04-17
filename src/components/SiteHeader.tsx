@@ -11,6 +11,9 @@ export function SiteHeader() {
           <Link href="/tools" className="hover:text-gray-900">
             Tools
           </Link>
+          <Link href="/how-it-works" className="hover:text-gray-900">
+            How it works
+          </Link>
           <Link href="/about" className="hover:text-gray-900">
             About
           </Link>
