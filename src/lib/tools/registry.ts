@@ -20,4 +20,11 @@ export const tools: ToolMeta[] = [
       "Decode and inspect JSON Web Tokens. View header, payload, and claims with human-readable timestamps.",
     category: "Auth",
   },
+  {
+    slug: "data-inspector",
+    name: "JSON / XML Inspector",
+    description:
+      "Format, minify, and validate JSON or XML. Run JSONPath or XPath queries to inspect documents in the browser.",
+    category: "Data",
+  },
 ];
