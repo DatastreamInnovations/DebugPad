@@ -58,6 +58,9 @@ describe("base64DecodeUtf8", () => {
   it("returns error for invalid base64", () => {
     const r = base64DecodeUtf8("not-valid!!!");
     expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.error).toContain("not valid Base64");
+    }
   });
 });
 
@@ -101,11 +104,17 @@ describe("base64DecodeThenGunzipUtf8", () => {
   it("returns error for invalid base64", () => {
     const r = base64DecodeThenGunzipUtf8("not-valid!!!");
     expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.error).toContain("not valid Base64");
+    }
   });
 
   it("returns error for valid base64 but not gzip", () => {
     const r = base64DecodeThenGunzipUtf8("SGVsbG8=");
     expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.error.toLowerCase()).toMatch(/gzip|decompress/);
+    }
   });
 
   it("returns empty for empty string", () => {

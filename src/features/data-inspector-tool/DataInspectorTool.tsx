@@ -269,7 +269,9 @@ export function DataInspectorTool() {
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-gray-500">No matches found.</p>
+              <ToolNotice variant="info">
+                No matches found. Check your {mode === "json" ? "JSONPath" : "XPath"} expression and try again.
+              </ToolNotice>
             )
           ) : (
             <ToolNotice variant="error">{queryResult.error}</ToolNotice>

@@ -47,12 +47,12 @@ export function ToolToggle({
   );
 }
 
-/** Coloured notice banner for errors, warnings, and success messages. */
+/** Coloured notice banner for errors, warnings, success, and info messages. */
 export function ToolNotice({
   variant,
   children,
 }: {
-  variant: "error" | "warning" | "success";
+  variant: "error" | "warning" | "success" | "info";
   children: React.ReactNode;
 }) {
   const styles = {
@@ -62,6 +62,8 @@ export function ToolNotice({
       "border-amber-200 bg-amber-50 text-amber-800",
     success:
       "border-green-200 bg-green-50 text-green-700",
+    info:
+      "border-blue-200 bg-blue-50 text-blue-700",
   };
 
   return (

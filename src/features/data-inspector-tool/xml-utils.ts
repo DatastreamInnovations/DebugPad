@@ -6,8 +6,7 @@ export function validateXml(input: string): FormatResult {
   try {
     const doc = new DOMParser().parseFromString(trimmed, "application/xml");
     const err = doc.querySelector("parsererror");
-    if (err)
-      return { ok: false, error: err.textContent?.trim() || "Invalid XML" };
+    if (err) return { ok: false, error: cleanXmlError(err) };
     return { ok: true, data: "Valid XML" };
   } catch (e) {
     return {
@@ -23,8 +22,7 @@ export function formatXml(input: string): FormatResult {
   try {
     const doc = new DOMParser().parseFromString(trimmed, "application/xml");
     const err = doc.querySelector("parsererror");
-    if (err)
-      return { ok: false, error: err.textContent?.trim() || "Invalid XML" };
+    if (err) return { ok: false, error: cleanXmlError(err) };
 
     let result = "";
     const declMatch = trimmed.match(/^<\?xml[^?]*\?>/);
@@ -46,8 +44,7 @@ export function minifyXml(input: string): FormatResult {
   try {
     const doc = new DOMParser().parseFromString(trimmed, "application/xml");
     const err = doc.querySelector("parsererror");
-    if (err)
-      return { ok: false, error: err.textContent?.trim() || "Invalid XML" };
+    if (err) return { ok: false, error: cleanXmlError(err) };
 
     stripWhitespace(doc.documentElement);
 
@@ -77,7 +74,7 @@ export function executeXPath(input: string, xpath: string): QueryResult {
     if (err)
       return {
         ok: false,
-        error: "Invalid XML: " + (err.textContent?.trim() || "parse error"),
+        error: "Invalid XML: " + cleanXmlError(err),
       };
 
     const anyResult = doc.evaluate(
@@ -131,6 +128,36 @@ export function executeXPath(input: string, xpath: string): QueryResult {
 /* ------------------------------------------------------------------ */
 /*  Internal helpers                                                   */
 /* ------------------------------------------------------------------ */
+
+/**
+ * Extract a concise, user-friendly error from a DOMParser parsererror element.
+ * Browsers produce verbose multi-line dumps — we keep only the first
+ * meaningful line (the actual error description with position info).
+ */
+function cleanXmlError(el: Element): string {
+  const raw = el.textContent?.trim() || "";
+  if (!raw) return "Invalid XML";
+
+  // Chrome: "This page contains the following errors:\nerror on line 3 at column 5: ..."
+  // Firefox: "XML Parsing Error: mismatched tag\nLocation: ...\nLine Number 3, Column 5:"
+  const lines = raw.split("\n").map((l) => l.trim()).filter(Boolean);
+
+  for (const line of lines) {
+    // Chrome: grab the "error on line X at column Y: description" line
+    if (/^error on line/i.test(line)) {
+      return "Invalid XML: " + line.charAt(0).toUpperCase() + line.slice(1);
+    }
+    // Firefox: grab the "XML Parsing Error: ..." line
+    if (/^XML Parsing Error/i.test(line)) {
+      return line;
+    }
+  }
+
+  // Fallback: first line only, capped for display
+  const first = lines[0];
+  if (first.length > 120) return first.slice(0, 120) + "\u2026";
+  return first;
+}
 
 const INDENT = "  ";
 

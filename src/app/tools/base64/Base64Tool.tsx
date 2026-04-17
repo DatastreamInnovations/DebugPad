@@ -157,30 +157,32 @@ export function Base64Tool() {
       </div>
 
       {/* Output */}
-      <div>
-        <div className="mb-1.5 flex items-center justify-between">
-          <label
-            htmlFor="b64-output"
-            className="text-sm font-medium text-gray-700"
-          >
-            Output
-          </label>
-          <ToolBtn
-            onClick={() => copy(output, "output")}
-            disabled={!output}
-          >
-            {copiedKey === "output" ? "Copied!" : "Copy"}
-          </ToolBtn>
+      {output && (
+        <div>
+          <div className="mb-1.5 flex items-center justify-between">
+            <label
+              htmlFor="b64-output"
+              className="text-sm font-medium text-gray-700"
+            >
+              Output
+            </label>
+            <ToolBtn
+              onClick={() => copy(output, "output")}
+              disabled={!output}
+            >
+              {copiedKey === "output" ? "Copied!" : "Copy"}
+            </ToolBtn>
+          </div>
+          <textarea
+            id="b64-output"
+            value={output}
+            readOnly
+            aria-readonly="true"
+            rows={6}
+            className="w-full resize-y rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          />
         </div>
-        <textarea
-          id="b64-output"
-          value={output}
-          readOnly
-          aria-readonly="true"
-          rows={6}
-          className="w-full resize-y rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-        />
-      </div>
+      )}
 
       {/* Error */}
       {error && <ToolNotice variant="error">{error}</ToolNotice>}
