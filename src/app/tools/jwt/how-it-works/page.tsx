@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
+import { getRelatedTools } from "@/lib/tools/registry";
 import {
   GuideArticle,
   GuideSection,
   GuideFAQ,
   GuideCTA,
 } from "@/components/guide-page";
+import { RelatedTools } from "@/components/RelatedTools";
 
 export const metadata = buildMetadata({
   title: "How the JWT Inspector Works",
@@ -277,6 +279,8 @@ export default function JwtHowItWorksPage() {
           initially.
         </GuideFAQ>
       </GuideSection>
+
+      <RelatedTools tools={getRelatedTools("jwt")} heading="Explore more tools" />
 
       <GuideCTA
         heading="Ready to try it?"

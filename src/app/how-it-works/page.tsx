@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
+import { getFeaturedTools } from "@/lib/tools/registry";
 import {
   GuideArticle,
   GuideSection,
   GuideFAQ,
   GuideCTA,
 } from "@/components/guide-page";
+import { RelatedTools } from "@/components/RelatedTools";
 
 export const metadata = buildMetadata({
   title: "How It Works — Browser-Based Developer Tools",
@@ -311,6 +313,8 @@ export default function HowItWorksPage() {
         </GuideSection>
 
         {/* ---------------------------------------------------------- */}
+        <RelatedTools tools={getFeaturedTools()} heading="Featured tools" />
+
         <GuideCTA
           heading="Ready to get started?"
           description="Explore the full collection of browser-based developer tools."

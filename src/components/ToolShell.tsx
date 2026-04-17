@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
+import { RelatedTools } from "@/components/RelatedTools";
 import type { ToolMeta } from "@/lib/tools/registry";
 
 interface ToolShellProps {
@@ -49,28 +50,7 @@ export function ToolShell({
       )}
 
       {/* Related tools */}
-      {relatedTools && relatedTools.length > 0 && (
-        <div className="mt-8">
-          <h2 className="text-sm font-medium text-gray-700">Related tools</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            {relatedTools.map((t) => (
-              <Link
-                key={t.slug}
-                href={`/tools/${t.slug}`}
-                className="rounded-lg border border-gray-200 bg-white p-4 transition-colors hover:border-gray-300 hover:bg-gray-50"
-              >
-                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-gray-500">
-                  {t.category}
-                </span>
-                <p className="mt-1.5 font-medium text-gray-900">{t.name}</p>
-                <p className="mt-0.5 text-sm text-gray-500">
-                  {t.description}
-                </p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
+      {relatedTools && <RelatedTools tools={relatedTools} />}
     </PageContainer>
   );
 }

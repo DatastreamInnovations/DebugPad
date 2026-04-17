@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
+import { getRelatedTools } from "@/lib/tools/registry";
 import {
   GuideArticle,
   GuideSection,
   GuideFAQ,
   GuideCTA,
 } from "@/components/guide-page";
+import { RelatedTools } from "@/components/RelatedTools";
 
 export const metadata = buildMetadata({
   title: "How the Base64 Encoder & Decoder Works",
@@ -242,6 +244,8 @@ export default function Base64HowItWorksPage() {
             source code is also open for inspection.
           </GuideFAQ>
         </GuideSection>
+
+        <RelatedTools tools={getRelatedTools("base64")} heading="Explore more tools" />
 
         <GuideCTA
           heading="Ready to try it?"

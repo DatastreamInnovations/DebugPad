@@ -67,7 +67,26 @@ export function getToolBySlug(slug: string): ToolMeta | undefined {
   return tools.find((t) => t.slug === slug);
 }
 
-/** All tools except the one with the given slug. */
-export function getRelatedTools(slug: string): ToolMeta[] {
-  return tools.filter((t) => t.slug !== slug);
+/**
+ * Related tools ranked by relevance to the given slug.
+ *
+ * Scoring: +2 for same category, +1 per shared tag.
+ * Results are sorted by score (descending) then by name, capped at `max`.
+ */
+export function getRelatedTools(slug: string, max = 3): ToolMeta[] {
+  const source = tools.find((t) => t.slug === slug);
+  if (!source) return tools.slice(0, max);
+
+  const sourceTags = new Set(source.tags);
+
+  return tools
+    .filter((t) => t.slug !== slug)
+    .map((t) => {
+      const sharedTags = t.tags.filter((tag) => sourceTags.has(tag)).length;
+      const categoryBonus = t.category === source.category ? 2 : 0;
+      return { tool: t, score: categoryBonus + sharedTags };
+    })
+    .sort((a, b) => b.score - a.score || a.tool.name.localeCompare(b.tool.name))
+    .slice(0, max)
+    .map((entry) => entry.tool);
 }
