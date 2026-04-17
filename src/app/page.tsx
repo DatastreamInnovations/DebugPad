@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
-import { tools } from "@/lib/tools/registry";
+import { getFeaturedTools } from "@/lib/tools/registry";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
@@ -10,6 +10,8 @@ export const metadata = buildMetadata({
 });
 
 export default function HomePage() {
+  const featured = getFeaturedTools();
+
   return (
     <PageContainer>
       <div className="mb-10">
@@ -20,22 +22,36 @@ export default function HomePage() {
         </p>
       </div>
 
-      {tools.length > 0 ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {tools.map((tool) => (
+      {featured.length > 0 ? (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((tool) => (
+              <Link
+                key={tool.slug}
+                href={`/tools/${tool.slug}`}
+                className="rounded-lg border border-gray-200 bg-white p-5 transition-colors hover:border-gray-300 hover:bg-gray-50"
+              >
+                <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
+                  {tool.category}
+                </p>
+                <h2 className="mt-1 font-semibold text-gray-900">
+                  {tool.name}
+                </h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  {tool.description}
+                </p>
+              </Link>
+            ))}
+          </div>
+          <div className="mt-8 text-center">
             <Link
-              key={tool.slug}
-              href={`/tools/${tool.slug}`}
-              className="rounded-lg border border-gray-200 bg-white p-5 transition-colors hover:border-gray-300 hover:bg-gray-50"
+              href="/tools"
+              className="text-sm font-medium text-blue-600 hover:text-blue-500"
             >
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                {tool.category}
-              </p>
-              <h2 className="mt-1 font-semibold text-gray-900">{tool.name}</h2>
-              <p className="mt-1 text-sm text-gray-500">{tool.description}</p>
+              Browse all tools &rarr;
             </Link>
-          ))}
-        </div>
+          </div>
+        </>
       ) : (
         <p className="text-sm text-gray-500">
           Tools are coming soon. Check back shortly.
