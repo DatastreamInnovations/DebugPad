@@ -13,6 +13,8 @@ export default function JwtPage() {
       name={tool.name}
       description={tool.description}
       relatedTools={getRelatedTools("jwt")}
+      guideHref="/tools/jwt/how-it-works"
+      guideLabel="Learn how JWT decoding works"
     >
       <JwtTool />
     </ToolShell>
