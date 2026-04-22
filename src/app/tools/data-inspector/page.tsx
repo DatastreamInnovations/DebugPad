@@ -13,6 +13,8 @@ export default function DataInspectorPage() {
       name={tool.name}
       description={tool.description}
       relatedTools={getRelatedTools("data-inspector")}
+      guideHref="/tools/data-inspector/how-it-works"
+      guideLabel="Learn how JSON and XML inspection works"
     >
       <DataInspectorTool />
     </ToolShell>

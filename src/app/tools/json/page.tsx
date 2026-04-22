@@ -13,6 +13,8 @@ export default function JsonPage() {
       name={tool.name}
       description={tool.description}
       relatedTools={getRelatedTools("json")}
+      guideHref="/tools/json/how-it-works"
+      guideLabel="Learn how JSON formatting works"
     >
       <JsonTool />
     </ToolShell>

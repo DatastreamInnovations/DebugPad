@@ -86,14 +86,26 @@ export default function HowItWorksPage() {
                 JSON / XML Inspector
               </Link>{" "}
               — format, minify, and validate JSON or XML, and run JSONPath or
-              XPath queries against documents.
+              XPath queries against documents.{" "}
+              <Link
+                href="/tools/data-inspector/how-it-works"
+                className="text-blue-600 underline"
+              >
+                Learn more &rarr;
+              </Link>
             </li>
             <li>
               <Link href="/tools/json" className="text-blue-600 underline">
                 JSON Formatter &amp; Validator
               </Link>{" "}
               — validate, pretty-print, and minify JSON with friendly error
-              messages.
+              messages.{" "}
+              <Link
+                href="/tools/json/how-it-works"
+                className="text-blue-600 underline"
+              >
+                Learn more &rarr;
+              </Link>
             </li>
           </ul>
           <p>

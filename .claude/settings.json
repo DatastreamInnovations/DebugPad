@@ -1,0 +1,47 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "deny": [
+      "Edit(.env*)",
+      "Write(.env*)",
+      "Edit(**/dist/**)",
+      "Write(**/dist/**)",
+      "Edit(**/build/**)",
+      "Write(**/build/**)",
+      "Edit(**/.next/**)",
+      "Write(**/.next/**)",
+      "Edit(**/coverage/**)",
+      "Write(**/coverage/**)",
+      "Edit(package-lock.json)",
+      "Edit(pnpm-lock.yaml)",
+      "Edit(yarn.lock)",
+      "Write(package-lock.json)",
+      "Write(pnpm-lock.yaml)",
+      "Write(yarn.lock)"
+    ]
+  },
+  "hooks": {
+    "Notification": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf '\n[Claude Code needs your attention]\n'"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-files.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
