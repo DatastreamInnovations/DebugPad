@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 type Theme = "light" | "dark";
 
@@ -23,6 +23,19 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       return next;
     });
   }
+
+  useEffect(() => {
+    function handleStorage(e: StorageEvent) {
+      if (e.key !== THEME_STORAGE_KEY) return;
+      // null means the key was deleted; fall back to light. Intentionally does
+      // not re-query prefers-color-scheme — that fallback is for first load only.
+      const next = e.newValue === "dark" ? "dark" : "light";
+      setTheme(next);
+      document.documentElement.classList.toggle("dark", next === "dark");
+    }
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
 
   return (
     <ThemeContext.Provider value={{ theme, toggle }}>
