@@ -12,7 +12,7 @@ export function ToolBtn(
     <button
       type="button"
       {...props}
-      className="rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+      className="rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
     />
   );
 }
@@ -37,9 +37,9 @@ export function ToolToggle({
       className={[
         "px-3 py-1.5 text-sm font-medium transition-colors",
         active
-          ? "bg-gray-900 text-white"
-          : "bg-white text-gray-700 hover:bg-gray-50",
-        divider ? "border-l border-gray-300" : "",
+          ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
+          : "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700",
+        divider ? "border-l border-gray-300 dark:border-gray-600" : "",
       ].join(" ")}
     >
       {children}
@@ -57,13 +57,13 @@ export function ToolNotice({
 }) {
   const styles = {
     error:
-      "border-red-200 bg-red-50 text-red-700",
+      "border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-300",
     warning:
-      "border-amber-200 bg-amber-50 text-amber-800",
+      "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300",
     success:
-      "border-green-200 bg-green-50 text-green-700",
+      "border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-950 dark:text-green-300",
     info:
-      "border-blue-200 bg-blue-50 text-blue-700",
+      "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-300",
   };
 
   return (

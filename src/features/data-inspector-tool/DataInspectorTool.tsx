@@ -127,11 +127,11 @@ export function DataInspectorTool() {
     <div className="space-y-6">
       {/* Mode selector */}
       <fieldset>
-        <legend className="mb-1.5 text-xs font-medium uppercase tracking-wide text-gray-500">
+        <legend className="mb-1.5 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
           Mode
         </legend>
         <div
-          className="inline-flex overflow-hidden rounded-md border border-gray-300"
+          className="inline-flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600"
           role="group"
         >
           <ToolToggle active={mode === "json"} onClick={() => handleModeSwitch("json")}>
@@ -146,7 +146,7 @@ export function DataInspectorTool() {
       {/* Input */}
       <div>
         <div className="mb-1.5 flex items-center justify-between">
-          <label htmlFor="di-input" className="text-sm font-medium text-gray-700">
+          <label htmlFor="di-input" className="text-sm font-medium text-gray-700 dark:text-gray-300">
             {mode === "json" ? "JSON" : "XML"} Input
           </label>
           <div className="flex gap-2">
@@ -165,7 +165,7 @@ export function DataInspectorTool() {
           placeholder={mode === "json" ? "Paste JSON here\u2026" : "Paste XML here\u2026"}
           rows={8}
           spellCheck={false}
-          className="w-full resize-y rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="w-full resize-y rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-600 dark:focus:border-blue-400 dark:focus:ring-blue-400"
         />
       </div>
 
@@ -180,7 +180,7 @@ export function DataInspectorTool() {
       {/* Query input */}
       <div>
         <div className="mb-1.5 flex items-center justify-between">
-          <label htmlFor="di-query" className="text-sm font-medium text-gray-700">
+          <label htmlFor="di-query" className="text-sm font-medium text-gray-700 dark:text-gray-300">
             {mode === "json" ? "JSONPath" : "XPath"} Expression
           </label>
           <ToolBtn onClick={handleRunQuery} disabled={!hasInput || !hasQuery}>
@@ -201,7 +201,7 @@ export function DataInspectorTool() {
               : "e.g. //book/title/text()"
           }
           spellCheck={false}
-          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-600 dark:focus:border-blue-400 dark:focus:ring-blue-400"
         />
       </div>
 
@@ -216,7 +216,7 @@ export function DataInspectorTool() {
       {hasOutput && (
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor="di-output" className="text-sm font-medium text-gray-700">
+            <label htmlFor="di-output" className="text-sm font-medium text-gray-700 dark:text-gray-300">
               Output
             </label>
             <ToolBtn onClick={() => copy(output, "output")}>
@@ -229,7 +229,7 @@ export function DataInspectorTool() {
             readOnly
             aria-readonly="true"
             rows={8}
-            className="w-full resize-y rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="w-full resize-y rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
       )}
@@ -238,10 +238,10 @@ export function DataInspectorTool() {
       {queryResult && (
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <h3 className="text-sm font-medium text-gray-700">
+            <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
               Query Results
               {queryResult.ok && (
-                <span className="ml-2 text-xs font-normal text-gray-400">
+                <span className="ml-2 text-xs font-normal text-gray-400 dark:text-gray-600">
                   ({queryResult.count} {queryResult.count === 1 ? "match" : "matches"})
                 </span>
               )}
@@ -262,7 +262,7 @@ export function DataInspectorTool() {
                 {queryResult.results.map((r, i) => (
                   <li
                     key={i}
-                    className="overflow-x-auto rounded-md border border-gray-200 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900"
+                    className="overflow-x-auto rounded-md border border-gray-200 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                   >
                     <pre className="whitespace-pre-wrap">{r}</pre>
                   </li>

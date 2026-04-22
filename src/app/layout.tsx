@@ -2,10 +2,22 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ThemeProvider, THEME_STORAGE_KEY } from "@/components/ThemeProvider";
 import { buildMetadata, SITE_NAME } from "@/lib/seo";
 import "@/styles/globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
+
+// Runs before React hydrates to apply the stored theme class, preventing a
+// flash of the wrong theme. This script must never interpolate runtime values.
+const foucScript = `(function(){
+  try {
+    var t = localStorage.getItem('${THEME_STORAGE_KEY}');
+    if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme:dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  } catch(e) {}
+})()`;
 
 export const metadata: Metadata = buildMetadata({
   title: {
@@ -20,13 +32,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    // suppressHydrationWarning: the inline script may add 'dark' to <html>
+    // before React hydrates, causing an expected server/client class mismatch.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: foucScript }} />
+      </head>
       <body
-        className={`${inter.className} flex min-h-screen min-h-dvh flex-col bg-gray-50 text-gray-900 antialiased`}
+        className={`${inter.className} flex min-h-screen min-h-dvh flex-col bg-gray-50 text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100`}
       >
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+        <ThemeProvider>
+          <SiteHeader />
+          <main className="flex-1">{children}</main>
+          <SiteFooter />
+        </ThemeProvider>
       </body>
     </html>
   );

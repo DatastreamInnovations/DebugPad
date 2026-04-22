@@ -9,15 +9,15 @@ export const metadata = buildMetadata({
 export default function ContactPage() {
   return (
     <PageContainer>
-      <h1 className="text-2xl font-bold text-gray-900">Contact</h1>
-      <div className="mt-6 max-w-none space-y-4 text-gray-600">
+      <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Contact</h1>
+      <div className="mt-6 max-w-none space-y-4 text-gray-600 dark:text-gray-400">
         <p>
           Have feedback, a bug report, or a tool suggestion? Open an issue on{" "}
           <a
             href="https://github.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 hover:text-blue-500"
+            className="text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
           >
             GitHub
           </a>

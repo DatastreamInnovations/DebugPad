@@ -21,17 +21,17 @@ export const metadata = buildMetadata({
 export default function JwtHowItWorksPage() {
   return (
     <GuideArticle>
-      <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+      <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
         How the JWT Inspector Works
       </h1>
-      <p className="mt-4 text-lg text-gray-600">
+      <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
         A plain-language explanation of JSON Web Tokens, what this tool shows
         you, and why it decodes everything locally in your browser.
       </p>
       <div className="mt-4">
         <Link
           href="/tools/jwt"
-          className="inline-block rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
+          className="inline-block rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
         >
           Open the JWT Inspector
         </Link>
@@ -40,7 +40,7 @@ export default function JwtHowItWorksPage() {
       <GuideSection title="What this tool does">
         <p>
           The{" "}
-          <Link href="/tools/jwt" className="text-blue-600 underline">
+          <Link href="/tools/jwt" className="text-blue-600 underline dark:text-blue-400">
             JWT Inspector
           </Link>{" "}
           takes a JSON Web Token string, splits it into its three parts
@@ -310,10 +310,10 @@ function ClaimItem({
   return (
     <div>
       <dt>
-        <code className="text-sm font-medium text-gray-900">{claim}</code>
-        <span className="ml-2 text-sm text-gray-500">({name})</span>
+        <code className="text-sm font-medium text-gray-900 dark:text-gray-100">{claim}</code>
+        <span className="ml-2 text-sm text-gray-500 dark:text-gray-400">({name})</span>
       </dt>
-      <dd className="mt-0.5 text-gray-600">{children}</dd>
+      <dd className="mt-0.5 text-gray-600 dark:text-gray-400">{children}</dd>
     </div>
   );
 }

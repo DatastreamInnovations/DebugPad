@@ -58,11 +58,11 @@ export function Base64Tool() {
       {/* Mode + Direction */}
       <div className="flex flex-wrap gap-4">
         <fieldset>
-          <legend className="mb-1.5 text-xs font-medium uppercase tracking-wide text-gray-500">
+          <legend className="mb-1.5 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
             Mode
           </legend>
           <div
-            className="inline-flex overflow-hidden rounded-md border border-gray-300"
+            className="inline-flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600"
             role="group"
           >
             <ToolToggle
@@ -82,11 +82,11 @@ export function Base64Tool() {
         </fieldset>
 
         <fieldset>
-          <legend className="mb-1.5 text-xs font-medium uppercase tracking-wide text-gray-500">
+          <legend className="mb-1.5 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
             Direction
           </legend>
           <div
-            className="inline-flex overflow-hidden rounded-md border border-gray-300"
+            className="inline-flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600"
             role="group"
           >
             <ToolToggle
@@ -111,7 +111,7 @@ export function Base64Tool() {
         <div className="mb-1.5 flex items-center justify-between">
           <label
             htmlFor="b64-input"
-            className="text-sm font-medium text-gray-700"
+            className="text-sm font-medium text-gray-700 dark:text-gray-300"
           >
             Input
           </label>
@@ -138,7 +138,7 @@ export function Base64Tool() {
           }
           rows={6}
           spellCheck={false}
-          className="w-full resize-y rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="w-full resize-y rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-600 dark:focus:border-blue-400 dark:focus:ring-blue-400"
         />
       </div>
 
@@ -162,7 +162,7 @@ export function Base64Tool() {
           <div className="mb-1.5 flex items-center justify-between">
             <label
               htmlFor="b64-output"
-              className="text-sm font-medium text-gray-700"
+              className="text-sm font-medium text-gray-700 dark:text-gray-300"
             >
               Output
             </label>
@@ -179,7 +179,7 @@ export function Base64Tool() {
             readOnly
             aria-readonly="true"
             rows={6}
-            className="w-full resize-y rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="w-full resize-y rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
       )}

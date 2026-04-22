@@ -48,7 +48,7 @@ export function JwtTool() {
         <div className="mb-1.5 flex items-center justify-between">
           <label
             htmlFor="jwt-input"
-            className="text-sm font-medium text-gray-700"
+            className="text-sm font-medium text-gray-700 dark:text-gray-300"
           >
             JWT Token
           </label>
@@ -71,7 +71,7 @@ export function JwtTool() {
           placeholder="Paste a JWT token here\u2026"
           rows={4}
           spellCheck={false}
-          className="w-full resize-y rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          className="w-full resize-y rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-600 dark:focus:border-blue-400 dark:focus:ring-blue-400"
         />
         <div className="mt-2 flex gap-2">
           <ToolBtn onClick={() => setInput(generateSampleToken())}>
@@ -133,10 +133,10 @@ export function JwtTool() {
             <div className="mb-1.5 flex items-center justify-between">
               <h3 className="text-sm font-medium text-gray-700">Signature</h3>
             </div>
-            <pre className="overflow-x-auto rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900">
+            <pre className="overflow-x-auto rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
               {result.data.signature}
             </pre>
-            <p className="mt-1 text-xs text-gray-400">
+            <p className="mt-1 text-xs text-gray-400 dark:text-gray-600">
               Signature verification is not implemented.
             </p>
           </div>
@@ -194,7 +194,7 @@ function ClaimsTable({ payload }: { payload: JwtPayload }) {
   return (
     <table className="mt-3 w-full text-left text-sm">
       <thead>
-        <tr className="border-b border-gray-200 text-xs font-medium uppercase tracking-wide text-gray-500">
+        <tr className="border-b border-gray-200 text-xs font-medium uppercase tracking-wide text-gray-500 dark:border-gray-700 dark:text-gray-400">
           <th className="pb-1.5 pr-4">Claim</th>
           <th className="pb-1.5 pr-4">Name</th>
           <th className="pb-1.5">Value</th>
@@ -204,16 +204,16 @@ function ClaimsTable({ payload }: { payload: JwtPayload }) {
         {knownEntries.map(([key, label]) => {
           const value = payload[key];
           return (
-            <tr key={key} className="border-b border-gray-100">
-              <td className="py-1.5 pr-4 font-mono text-xs text-gray-600">
+            <tr key={key} className="border-b border-gray-100 dark:border-gray-800">
+              <td className="py-1.5 pr-4 font-mono text-xs text-gray-600 dark:text-gray-400">
                 {key}
               </td>
-              <td className="py-1.5 pr-4 text-gray-500">{label}</td>
-              <td className="py-1.5 font-mono text-xs text-gray-900">
+              <td className="py-1.5 pr-4 text-gray-500 dark:text-gray-400">{label}</td>
+              <td className="py-1.5 font-mono text-xs text-gray-900 dark:text-gray-100">
                 {TIMESTAMP_CLAIMS.has(key) && typeof value === "number" ? (
                   <span>
                     {value}{" "}
-                    <span className="text-gray-400">
+                    <span className="text-gray-400 dark:text-gray-600">
                       ({formatTimestamp(value)})
                     </span>
                   </span>

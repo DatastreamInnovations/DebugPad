@@ -1,7 +1,6 @@
 ---
 name: review-board
 description: Run a focused multi-reviewer code review on the current diff or a user-specified change. Use when the user asks for a thorough review, best-practices review, PR review, or a merged report from multiple reviewer personas.
-disable-model-invocation: true
 ---
 
 Run a multi-reviewer review on this change.

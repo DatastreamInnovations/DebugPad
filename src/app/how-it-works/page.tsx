@@ -21,10 +21,10 @@ export const metadata = buildMetadata({
 export default function HowItWorksPage() {
   return (
     <GuideArticle>
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
           How DebugTools Works
         </h1>
-        <p className="mt-4 text-lg text-gray-600">
+        <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
           DebugTools is a collection of free, browser-based developer utilities.
           Every tool on this site is designed to process your input locally on
           your device — not on our servers. Here is how that works and why it
@@ -33,13 +33,13 @@ export default function HowItWorksPage() {
         <div className="mt-4 flex flex-wrap gap-3">
           <Link
             href="/tools"
-            className="inline-block rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
+            className="inline-block rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
           >
             Browse All Tools
           </Link>
           <Link
             href="/"
-            className="inline-block rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+            className="inline-block rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
           >
             Back to Home
           </Link>
@@ -352,8 +352,8 @@ function UseCaseItem({
 }) {
   return (
     <div>
-      <dt className="font-medium text-gray-900">{title}</dt>
-      <dd className="mt-1 text-gray-600">{children}</dd>
+      <dt className="font-medium text-gray-900 dark:text-gray-100">{title}</dt>
+      <dd className="mt-1 text-gray-600 dark:text-gray-400">{children}</dd>
     </div>
   );
 }

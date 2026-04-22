@@ -21,17 +21,17 @@ export const metadata = buildMetadata({
 export default function Base64HowItWorksPage() {
   return (
     <GuideArticle>
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
           How the Base64 Encoder &amp; Decoder Works
         </h1>
-        <p className="mt-4 text-lg text-gray-600">
+        <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
           A plain-language explanation of Base64 encoding, Gzip compression, and
           why this tool processes everything locally in your browser.
         </p>
         <div className="mt-4">
           <Link
             href="/tools/base64"
-            className="inline-block rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
+            className="inline-block rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
           >
             Open the Base64 Tool
           </Link>
@@ -40,7 +40,7 @@ export default function Base64HowItWorksPage() {
         <GuideSection title="What this tool does">
           <p>
             The{" "}
-            <Link href="/tools/base64" className="text-blue-600 underline">
+            <Link href="/tools/base64" className="text-blue-600 underline dark:text-blue-400">
               Base64 Encode/Decode tool
             </Link>{" "}
             lets you convert text to and from Base64 encoding directly in your
@@ -186,7 +186,7 @@ export default function Base64HowItWorksPage() {
             <li>
               <strong>Inspecting JWT payloads</strong> — JWTs contain
               Base64URL-encoded JSON. While DebugTools has a{" "}
-              <Link href="/tools/jwt" className="text-blue-600 underline">
+              <Link href="/tools/jwt" className="text-blue-600 underline dark:text-blue-400">
                 dedicated JWT Inspector
               </Link>
               , the Base64 tool is useful for decoding individual segments.
@@ -233,7 +233,7 @@ export default function Base64HowItWorksPage() {
             omits padding, making it safe for use in URLs and filenames. This
             tool uses standard Base64. For Base64URL decoding (as used in JWTs),
             see the{" "}
-            <Link href="/tools/jwt" className="text-blue-600 underline">
+            <Link href="/tools/jwt" className="text-blue-600 underline dark:text-blue-400">
               JWT Inspector
             </Link>
             .

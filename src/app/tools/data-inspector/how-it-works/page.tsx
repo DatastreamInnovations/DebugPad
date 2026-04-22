@@ -21,10 +21,10 @@ export const metadata = buildMetadata({
 export default function DataInspectorHowItWorksPage() {
   return (
     <GuideArticle>
-      <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+      <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
         How the JSON / XML Inspector Works
       </h1>
-      <p className="mt-4 text-lg text-gray-600">
+      <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
         A plain-language explanation of JSONPath and XPath querying, how the
         browser parses structured data, and why this tool processes everything
         locally on your device.
@@ -32,7 +32,7 @@ export default function DataInspectorHowItWorksPage() {
       <div className="mt-4">
         <Link
           href="/tools/data-inspector"
-          className="inline-block rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
+          className="inline-block rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
         >
           Open the Data Inspector
         </Link>
@@ -41,7 +41,7 @@ export default function DataInspectorHowItWorksPage() {
       <GuideSection title="What this tool does">
         <p>
           The{" "}
-          <Link href="/tools/data-inspector" className="text-blue-600 underline">
+          <Link href="/tools/data-inspector" className="text-blue-600 underline dark:text-blue-400">
             JSON / XML Inspector
           </Link>{" "}
           lets you paste a JSON or XML document, then validate it, format it,
@@ -62,7 +62,7 @@ export default function DataInspectorHowItWorksPage() {
           expression using the{" "}
           <a
             href="https://github.com/JSONPath-Plus/JSONPath"
-            className="text-blue-600 underline"
+            className="text-blue-600 underline dark:text-blue-400"
             target="_blank"
             rel="noopener noreferrer"
           >
