@@ -4,7 +4,8 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { createElement } from "react";
-import { ThemeProvider, THEME_STORAGE_KEY } from "./ThemeProvider";
+import { ThemeProvider } from "./ThemeProvider";
+import { THEME_STORAGE_KEY } from "@/lib/theme";
 
 // ---------------------------------------------------------------------------
 // Helpers

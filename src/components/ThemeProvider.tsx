@@ -1,11 +1,9 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { THEME_STORAGE_KEY } from "@/lib/theme";
 
 type Theme = "light" | "dark";
-
-// Must match the key used in the FOUC script in layout.tsx.
-export const THEME_STORAGE_KEY = "theme";
 
 const ThemeContext = createContext<{ theme: Theme; toggle: () => void } | null>(null);
 

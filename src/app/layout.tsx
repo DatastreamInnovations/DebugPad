@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { ThemeProvider, THEME_STORAGE_KEY } from "@/components/ThemeProvider";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { THEME_STORAGE_KEY } from "@/lib/theme";
 import { buildMetadata, SITE_NAME } from "@/lib/seo";
 import "@/styles/globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
 
 // Runs before React hydrates to apply the stored theme class, preventing a
-// flash of the wrong theme. This script must never interpolate runtime values.
+// flash of the wrong theme. Must not interpolate request-time values;
+// build-time constants (e.g. THEME_STORAGE_KEY) are safe.
 const foucScript = `(function(){
   try {
     var t = localStorage.getItem('${THEME_STORAGE_KEY}');
