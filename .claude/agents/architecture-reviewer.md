@@ -1,6 +1,7 @@
 ---
 name: architecture-reviewer
 description: Expert architecture reviewer. Use for cross-cutting changes, APIs, domain boundaries, shared utilities, and larger refactors.
+skills: caveman
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---

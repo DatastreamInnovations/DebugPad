@@ -1,6 +1,7 @@
 ---
 name: performance-reviewer
 description: Expert performance reviewer. Use proactively for backend hot paths, rendering, data fetching, loops, caching, bundle impact, and database-heavy changes.
+skills: caveman
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---

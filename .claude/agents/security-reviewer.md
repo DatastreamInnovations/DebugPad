@@ -1,6 +1,7 @@
 ---
 name: security-reviewer
 description: Expert security reviewer. Use proactively after code changes, especially around auth, input handling, secrets, sessions, permissions, file uploads, and external integrations.
+skills: caveman
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---

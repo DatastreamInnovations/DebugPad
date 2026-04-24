@@ -1,6 +1,7 @@
 ---
 name: maintainability-reviewer
 description: Expert maintainability reviewer. Use proactively after code changes to review readability, naming, coupling, duplication, error handling, and long-term code health.
+skills: caveman
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---

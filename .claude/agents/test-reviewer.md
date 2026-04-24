@@ -1,6 +1,7 @@
 ---
 name: test-reviewer
 description: Expert test-quality reviewer. Use proactively after code changes to assess test coverage, regression risk, and missing edge cases.
+skills: caveman
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---
