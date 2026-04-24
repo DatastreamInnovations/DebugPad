@@ -5,6 +5,7 @@ import { validateJson, formatJson, minifyJson } from "./lib";
 import type { JsonResult } from "./lib";
 import { ToolBtn, ToolNotice } from "@/components/tool-ui";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
+import { analytics } from "@/lib/analytics";
 
 const SAMPLE_JSON = `{
   "store": {
@@ -25,6 +26,7 @@ export function JsonTool() {
 
   function handleFormat() {
     const result = formatJson(input);
+    analytics.track("json_format", { success: result.ok });
     if (result.ok) {
       setOutput(result.data);
       setStatus({ ok: true, data: "Valid JSON \u2014 formatted" });
@@ -36,6 +38,7 @@ export function JsonTool() {
 
   function handleMinify() {
     const result = minifyJson(input);
+    analytics.track("json_minify", { success: result.ok });
     if (result.ok) {
       setOutput(result.data);
       setStatus({ ok: true, data: "Valid JSON \u2014 minified" });
@@ -47,6 +50,7 @@ export function JsonTool() {
 
   function handleValidate() {
     const result = validateJson(input);
+    analytics.track("json_validate", { success: result.ok });
     setStatus(result);
     setOutput("");
   }
@@ -58,6 +62,7 @@ export function JsonTool() {
   }
 
   function handleSample() {
+    analytics.track("json_sample");
     setInput(SAMPLE_JSON);
     setOutput("");
     setStatus(null);
@@ -79,7 +84,7 @@ export function JsonTool() {
           </label>
           <div className="flex gap-2">
             <ToolBtn
-              onClick={() => copy(input, "input")}
+              onClick={() => { analytics.track("json_copy", { section: "input" }); copy(input, "input"); }}
               disabled={!hasInput}
             >
               {copiedKey === "input" ? "Copied!" : "Copy"}
@@ -131,7 +136,7 @@ export function JsonTool() {
             >
               Output
             </label>
-            <ToolBtn onClick={() => copy(output, "output")}>
+            <ToolBtn onClick={() => { analytics.track("json_copy", { section: "output" }); copy(output, "output"); }}>
               {copiedKey === "output" ? "Copied!" : "Copy"}
             </ToolBtn>
           </div>

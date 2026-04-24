@@ -6,6 +6,7 @@ import { validateJson, formatJson, minifyJson, executeJsonPath } from "./json-ut
 import { validateXml, formatXml, minifyXml, executeXPath } from "./xml-utils";
 import { ToolBtn, ToolToggle, ToolNotice } from "@/components/tool-ui";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
+import { analytics } from "@/lib/analytics";
 
 const SAMPLE_JSON = `{
   "store": {
@@ -54,6 +55,7 @@ export function DataInspectorTool() {
   const [copiedKey, copy] = useCopyToClipboard();
 
   function handleModeSwitch(newMode: DataMode) {
+    analytics.track("inspector_mode_switch", { mode: newMode });
     setMode(newMode);
     setInput("");
     setQuery("");
@@ -64,6 +66,7 @@ export function DataInspectorTool() {
 
   function handleFormat() {
     const result = mode === "json" ? formatJson(input) : formatXml(input);
+    analytics.track("inspector_format", { mode, success: result.ok });
     if (result.ok) {
       setOutput(result.data);
       setStatus({ ok: true, data: `Valid ${mode.toUpperCase()} \u2014 formatted` });
@@ -76,6 +79,7 @@ export function DataInspectorTool() {
 
   function handleMinify() {
     const result = mode === "json" ? minifyJson(input) : minifyXml(input);
+    analytics.track("inspector_minify", { mode, success: result.ok });
     if (result.ok) {
       setOutput(result.data);
       setStatus({ ok: true, data: `Valid ${mode.toUpperCase()} \u2014 minified` });
@@ -88,6 +92,7 @@ export function DataInspectorTool() {
 
   function handleValidate() {
     const result = mode === "json" ? validateJson(input) : validateXml(input);
+    analytics.track("inspector_validate", { mode, success: result.ok });
     setStatus(result);
     setOutput("");
     setQueryResult(null);
@@ -98,12 +103,18 @@ export function DataInspectorTool() {
       mode === "json"
         ? executeJsonPath(input, query)
         : executeXPath(input, query);
+    analytics.track("inspector_query_run", {
+      query_type: mode === "json" ? "jsonpath" : "xpath",
+      success: result.ok,
+      ...(result.ok ? { match_count: result.count } : {}),
+    });
     setQueryResult(result);
     setOutput("");
     setStatus(null);
   }
 
   function handleSample() {
+    analytics.track("inspector_sample", { mode });
     setInput(mode === "json" ? SAMPLE_JSON : SAMPLE_XML);
     setQuery(mode === "json" ? SAMPLE_JSONPATH : SAMPLE_XPATH);
     setOutput("");
@@ -150,7 +161,7 @@ export function DataInspectorTool() {
             {mode === "json" ? "JSON" : "XML"} Input
           </label>
           <div className="flex gap-2">
-            <ToolBtn onClick={() => copy(input, "input")} disabled={!hasInput}>
+            <ToolBtn onClick={() => { analytics.track("inspector_copy", { section: "input" }); copy(input, "input"); }} disabled={!hasInput}>
               {copiedKey === "input" ? "Copied!" : "Copy"}
             </ToolBtn>
             <ToolBtn onClick={handleClear} disabled={!hasInput && !hasOutput}>
@@ -219,7 +230,7 @@ export function DataInspectorTool() {
             <label htmlFor="di-output" className="text-sm font-medium text-gray-700 dark:text-gray-300">
               Output
             </label>
-            <ToolBtn onClick={() => copy(output, "output")}>
+            <ToolBtn onClick={() => { analytics.track("inspector_copy", { section: "output" }); copy(output, "output"); }}>
               {copiedKey === "output" ? "Copied!" : "Copy"}
             </ToolBtn>
           </div>
@@ -248,9 +259,10 @@ export function DataInspectorTool() {
             </h3>
             {queryResult.ok && queryResult.results.length > 0 && (
               <ToolBtn
-                onClick={() =>
-                  copy(queryResult.results.join("\n"), "query")
-                }
+                onClick={() => {
+                  analytics.track("inspector_copy", { section: "query" });
+                  copy(queryResult.results.join("\n"), "query");
+                }}
               >
                 {copiedKey === "query" ? "Copied!" : "Copy"}
               </ToolBtn>

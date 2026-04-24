@@ -10,6 +10,7 @@ import {
 } from "./lib";
 import { ToolBtn, ToolToggle, ToolNotice } from "@/components/tool-ui";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
+import { analytics } from "@/lib/analytics";
 
 type Mode = "base64" | "base64-gzip";
 type Direction = "encode" | "decode";
@@ -49,6 +50,7 @@ export function Base64Tool() {
 
   function handleSwap() {
     if (!result.ok || !result.data) return;
+    analytics.track("base64_swap");
     setInput(result.data);
     setDirection((d) => (d === "encode" ? "decode" : "encode"));
   }
@@ -67,13 +69,13 @@ export function Base64Tool() {
           >
             <ToolToggle
               active={mode === "base64"}
-              onClick={() => setMode("base64")}
+              onClick={() => { analytics.track("base64_mode_switch", { mode: "base64" }); setMode("base64"); }}
             >
               Base64
             </ToolToggle>
             <ToolToggle
               active={mode === "base64-gzip"}
-              onClick={() => setMode("base64-gzip")}
+              onClick={() => { analytics.track("base64_mode_switch", { mode: "base64-gzip" }); setMode("base64-gzip"); }}
               divider
             >
               Base64 + Gzip
@@ -91,13 +93,13 @@ export function Base64Tool() {
           >
             <ToolToggle
               active={direction === "encode"}
-              onClick={() => setDirection("encode")}
+              onClick={() => { analytics.track("base64_direction", { direction: "encode" }); setDirection("encode"); }}
             >
               Encode
             </ToolToggle>
             <ToolToggle
               active={direction === "decode"}
-              onClick={() => setDirection("decode")}
+              onClick={() => { analytics.track("base64_direction", { direction: "decode" }); setDirection("decode"); }}
               divider
             >
               Decode
@@ -117,7 +119,7 @@ export function Base64Tool() {
           </label>
           <div className="flex gap-2">
             <ToolBtn
-              onClick={() => copy(input, "input")}
+              onClick={() => { analytics.track("base64_copy", { section: "input" }); copy(input, "input"); }}
               disabled={!input}
             >
               {copiedKey === "input" ? "Copied!" : "Copy"}
@@ -144,7 +146,7 @@ export function Base64Tool() {
 
       {/* Middle actions */}
       <div className="flex gap-2">
-        <ToolBtn onClick={() => setInput(getSample(mode, direction))}>
+        <ToolBtn onClick={() => { analytics.track("base64_sample"); setInput(getSample(mode, direction)); }}>
           Sample
         </ToolBtn>
         <ToolBtn
@@ -167,7 +169,7 @@ export function Base64Tool() {
               Output
             </label>
             <ToolBtn
-              onClick={() => copy(output, "output")}
+              onClick={() => { analytics.track("base64_copy", { section: "output" }); copy(output, "output"); }}
               disabled={!output}
             >
               {copiedKey === "output" ? "Copied!" : "Copy"}

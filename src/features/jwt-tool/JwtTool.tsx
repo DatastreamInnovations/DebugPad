@@ -11,6 +11,7 @@ import {
 import type { JwtPayload } from "./types";
 import { ToolBtn, ToolNotice } from "@/components/tool-ui";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
+import { analytics } from "@/lib/analytics";
 
 const KNOWN_CLAIMS: Record<string, string> = {
   iss: "Issuer",
@@ -54,7 +55,7 @@ export function JwtTool() {
           </label>
           <div className="flex gap-2">
             <ToolBtn
-              onClick={() => copy(input, "token")}
+              onClick={() => { analytics.track("jwt_copy", { section: "input" }); copy(input, "token"); }}
               disabled={!input}
             >
               {copiedKey === "token" ? "Copied!" : "Copy"}
@@ -74,7 +75,7 @@ export function JwtTool() {
           className="w-full resize-y rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-600 dark:focus:border-blue-400 dark:focus:ring-blue-400"
         />
         <div className="mt-2 flex gap-2">
-          <ToolBtn onClick={() => setInput(generateSampleToken())}>
+          <ToolBtn onClick={() => { analytics.track("jwt_sample"); setInput(generateSampleToken()); }}>
             Sample
           </ToolBtn>
         </div>
@@ -104,12 +105,10 @@ export function JwtTool() {
           <DecodedPanel
             title="Header"
             json={result.data.rawHeader}
-            onCopy={() =>
-              copy(
-                JSON.stringify(result.data.header, null, 2),
-                "header",
-              )
-            }
+            onCopy={() => {
+              analytics.track("jwt_copy", { section: "header" });
+              copy(JSON.stringify(result.data.header, null, 2), "header");
+            }}
             copyLabel={copiedKey === "header" ? "Copied!" : "Copy"}
           />
 
@@ -117,12 +116,10 @@ export function JwtTool() {
           <DecodedPanel
             title="Payload"
             json={result.data.rawPayload}
-            onCopy={() =>
-              copy(
-                JSON.stringify(result.data.payload, null, 2),
-                "payload",
-              )
-            }
+            onCopy={() => {
+              analytics.track("jwt_copy", { section: "payload" });
+              copy(JSON.stringify(result.data.payload, null, 2), "payload");
+            }}
             copyLabel={copiedKey === "payload" ? "Copied!" : "Copy"}
           >
             <ClaimsTable payload={result.data.payload} />
