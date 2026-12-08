@@ -55,6 +55,8 @@ export function DataInspectorTool() {
   const [copiedKey, copy] = useCopyToClipboard();
 
   function handleModeSwitch(newMode: DataMode) {
+    // Re-selecting the active mode must not discard the user's input.
+    if (newMode === mode) return;
     analytics.track("inspector_mode_switch", { mode: newMode });
     setMode(newMode);
     setInput("");
@@ -176,7 +178,7 @@ export function DataInspectorTool() {
           placeholder={mode === "json" ? "Paste JSON here\u2026" : "Paste XML here\u2026"}
           rows={8}
           spellCheck={false}
-          className="w-full resize-y rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-600 dark:focus:border-blue-400 dark:focus:ring-blue-400"
+          className="w-full resize-y rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400 dark:focus:ring-blue-400"
         />
       </div>
 
@@ -216,7 +218,7 @@ export function DataInspectorTool() {
               : "e.g. //book/title/text()"
           }
           spellCheck={false}
-          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-600 dark:focus:border-blue-400 dark:focus:ring-blue-400"
+          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400 dark:focus:ring-blue-400"
         />
       </div>
 
@@ -253,14 +255,14 @@ export function DataInspectorTool() {
       {queryResult && (
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <h2 className="text-sm font-medium text-gray-700 dark:text-gray-300">
               Query Results
               {queryResult.ok && (
-                <span className="ml-2 text-xs font-normal text-gray-400 dark:text-gray-600">
+                <span className="ml-2 text-xs font-normal text-gray-600 dark:text-gray-400">
                   ({queryResult.count} {queryResult.count === 1 ? "match" : "matches"})
                 </span>
               )}
-            </h3>
+            </h2>
             {queryResult.ok && queryResult.results.length > 0 && (
               <ToolBtn
                 onClick={() => {

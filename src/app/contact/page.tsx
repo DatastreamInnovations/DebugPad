@@ -17,7 +17,7 @@ export default function ContactPage() {
             href="https://github.com/DatastreamInnovations/DebugPad/issues"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
+            className="text-blue-600 underline hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
           >
             GitHub
           </a>

@@ -113,6 +113,70 @@ export function parseJwt(token: string): ParseResult {
 }
 
 /**
+ * Indent a valid JSON document without parsing it into values.
+ *
+ * Only whitespace between tokens changes: numbers, string escapes, key order
+ * and duplicate keys are emitted exactly as written. `JSON.stringify` cannot
+ * be used here because it rewrites integers above 2^53.
+ * The input must already be valid JSON.
+ */
+export function reindentJson(json: string, indent = 2): string {
+  const newline = (depth: number) => "\n" + " ".repeat(depth * indent);
+  let out = "";
+  let depth = 0;
+
+  for (let i = 0; i < json.length; i++) {
+    const ch = json[i];
+    switch (ch) {
+      case '"': {
+        // Copy the whole string literal, including escapes, untouched.
+        const start = i;
+        i++;
+        while (i < json.length && json[i] !== '"') {
+          if (json[i] === "\\") i++;
+          i++;
+        }
+        out += json.slice(start, i + 1);
+        break;
+      }
+      case "{":
+      case "[": {
+        let next = i + 1;
+        while (next < json.length && isJsonWhitespace(json[next])) next++;
+        const close = ch === "{" ? "}" : "]";
+        if (json[next] === close) {
+          out += ch + close;
+          i = next;
+        } else {
+          depth++;
+          out += ch + newline(depth);
+        }
+        break;
+      }
+      case "}":
+      case "]":
+        depth--;
+        out += newline(depth) + ch;
+        break;
+      case ",":
+        out += ch + newline(depth);
+        break;
+      case ":":
+        out += ": ";
+        break;
+      default:
+        if (!isJsonWhitespace(ch)) out += ch;
+    }
+  }
+
+  return out;
+}
+
+function isJsonWhitespace(ch: string): boolean {
+  return ch === " " || ch === "\t" || ch === "\n" || ch === "\r";
+}
+
+/**
  * Format a Unix timestamp (seconds since epoch) to a human-readable UTC string.
  */
 export function formatTimestamp(epoch: number): string {

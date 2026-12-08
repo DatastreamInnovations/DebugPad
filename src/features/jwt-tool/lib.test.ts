@@ -6,6 +6,7 @@ import {
   formatTimestamp,
   isExpired,
   generateSampleToken,
+  reindentJson,
 } from "./lib";
 
 /* ------------------------------------------------------------------ */
@@ -255,5 +256,47 @@ describe("generateSampleToken", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(isExpired(result.data.payload.exp)).toBe(false);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/*  reindentJson                                                      */
+/* ------------------------------------------------------------------ */
+
+describe("reindentJson", () => {
+  it("matches JSON.stringify for ordinary documents", () => {
+    const value = {
+      sub: "user-42",
+      roles: ["admin", "dev"],
+      nested: { a: 1, b: [true, false, null] },
+    };
+    expect(reindentJson(JSON.stringify(value))).toBe(
+      JSON.stringify(value, null, 2),
+    );
+  });
+
+  it("keeps integers above 2^53 exactly as written", () => {
+    const raw = '{"id":12345678901234567890,"exp":1796820958}';
+    expect(reindentJson(raw)).toBe(
+      '{\n  "id": 12345678901234567890,\n  "exp": 1796820958\n}',
+    );
+  });
+
+  it("keeps number notation, duplicate keys and key order", () => {
+    const raw = '{"b":1.0,"a":1e2,"b":2}';
+    expect(reindentJson(raw)).toBe('{\n  "b": 1.0,\n  "a": 1e2,\n  "b": 2\n}');
+  });
+
+  it("leaves structural characters inside strings alone", () => {
+    const raw = '{"a":"x, {y}: [z] \\" \\\\","b":"é\\u00e9"}';
+    expect(reindentJson(raw)).toBe(
+      '{\n  "a": "x, {y}: [z] \\" \\\\",\n  "b": "é\\u00e9"\n}',
+    );
+  });
+
+  it("keeps empty containers on one line and drops source whitespace", () => {
+    expect(reindentJson('{ "a" : { } , "b" : [\n] }')).toBe(
+      '{\n  "a": {},\n  "b": []\n}',
+    );
   });
 });

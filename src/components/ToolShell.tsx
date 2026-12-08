@@ -58,9 +58,8 @@ export function ToolShell({
       {children}
 
       {/* Privacy notice — consistent across all tools */}
-      <p className="mt-6 text-xs text-gray-400 dark:text-gray-600">
-        All processing happens locally in your browser. No data is sent to any
-        server.
+      <p className="mt-6 text-xs text-gray-600 dark:text-gray-400">
+        Your input is processed in your browser and is not uploaded.
       </p>
 
       {/* Explanatory copy and FAQ */}

@@ -6,6 +6,7 @@ import {
   formatTimestamp,
   isExpired,
   generateSampleToken,
+  reindentJson,
   type ParseResult,
 } from "./lib";
 import type { JwtPayload } from "./types";
@@ -35,6 +36,11 @@ export function JwtTool() {
 
   const expired =
     result?.ok ? isExpired(result.data.payload.exp) : null;
+
+  // Indent the decoded text itself. Parsing and re-serialising would alter
+  // integers above 2^53, so display and Copy both use these strings.
+  const headerText = result?.ok ? reindentJson(result.data.rawHeader) : "";
+  const payloadText = result?.ok ? reindentJson(result.data.rawPayload) : "";
 
   return (
     <div className="space-y-6">
@@ -69,10 +75,10 @@ export function JwtTool() {
           id="jwt-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Paste a JWT token here\u2026"
+          placeholder="Paste a JWT token here…"
           rows={4}
           spellCheck={false}
-          className="w-full resize-y rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-600 dark:focus:border-blue-400 dark:focus:ring-blue-400"
+          className="w-full resize-y rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400 dark:focus:ring-blue-400"
         />
         <div className="mt-2 flex gap-2">
           <ToolBtn onClick={() => { analytics.track("jwt_sample"); setInput(generateSampleToken()); }}>
@@ -104,10 +110,10 @@ export function JwtTool() {
           {/* Header */}
           <DecodedPanel
             title="Header"
-            json={result.data.rawHeader}
+            json={headerText}
             onCopy={() => {
               analytics.track("jwt_copy", { section: "header" });
-              copy(JSON.stringify(result.data.header, null, 2), "header");
+              copy(headerText, "header");
             }}
             copyLabel={copiedKey === "header" ? "Copied!" : "Copy"}
           />
@@ -115,10 +121,10 @@ export function JwtTool() {
           {/* Payload */}
           <DecodedPanel
             title="Payload"
-            json={result.data.rawPayload}
+            json={payloadText}
             onCopy={() => {
               analytics.track("jwt_copy", { section: "payload" });
-              copy(JSON.stringify(result.data.payload, null, 2), "payload");
+              copy(payloadText, "payload");
             }}
             copyLabel={copiedKey === "payload" ? "Copied!" : "Copy"}
           >
@@ -128,12 +134,12 @@ export function JwtTool() {
           {/* Signature */}
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <h3 className="text-sm font-medium text-gray-700">Signature</h3>
+              <h2 className="text-sm font-medium text-gray-700 dark:text-gray-300">Signature</h2>
             </div>
             <pre className="overflow-x-auto rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
               {result.data.signature}
             </pre>
-            <p className="mt-1 text-xs text-gray-400 dark:text-gray-600">
+            <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
               Signature verification is not implemented.
             </p>
           </div>
@@ -160,21 +166,14 @@ function DecodedPanel({
   copyLabel: string;
   children?: React.ReactNode;
 }) {
-  let formatted: string;
-  try {
-    formatted = JSON.stringify(JSON.parse(json), null, 2);
-  } catch {
-    formatted = json;
-  }
-
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between">
-        <h3 className="text-sm font-medium text-gray-700">{title}</h3>
+        <h2 className="text-sm font-medium text-gray-700 dark:text-gray-300">{title}</h2>
         <ToolBtn onClick={onCopy}>{copyLabel}</ToolBtn>
       </div>
-      <pre className="overflow-x-auto rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900">
-        {formatted}
+      <pre className="overflow-x-auto rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
+        {json}
       </pre>
       {children}
     </div>
@@ -210,7 +209,7 @@ function ClaimsTable({ payload }: { payload: JwtPayload }) {
                 {TIMESTAMP_CLAIMS.has(key) && typeof value === "number" ? (
                   <span>
                     {value}{" "}
-                    <span className="text-gray-400 dark:text-gray-600">
+                    <span className="text-gray-600 dark:text-gray-400">
                       ({formatTimestamp(value)})
                     </span>
                   </span>

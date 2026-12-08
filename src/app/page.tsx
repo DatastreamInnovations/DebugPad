@@ -40,7 +40,7 @@ export default function HomePage() {
                 href={`/tools/${tool.slug}`}
                 className="rounded-lg border border-gray-200 bg-white p-5 transition-colors hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-gray-600 dark:hover:bg-gray-800"
               >
-                <p className="text-xs font-medium uppercase tracking-wide text-gray-400 dark:text-gray-600">
+                <p className="text-xs font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">
                   {tool.category}
                 </p>
                 <h2 className="mt-1 font-semibold text-gray-900 dark:text-gray-100">

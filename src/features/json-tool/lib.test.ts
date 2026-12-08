@@ -4,6 +4,7 @@ import {
   validateJson,
   formatJson,
   minifyJson,
+  friendlyJsonError,
 } from "./lib";
 
 /* ------------------------------------------------------------------ */
@@ -222,5 +223,44 @@ describe("minifyJson", () => {
   it("handles null", () => {
     const r = minifyJson("null");
     expect(r).toEqual({ ok: true, data: "null" });
+  });
+});
+/* ------------------------------------------------------------------ */
+/*  friendlyJsonError                                                  */
+/* ------------------------------------------------------------------ */
+
+describe("friendlyJsonError", () => {
+  it("states the location once for current V8 messages", () => {
+    const e = new SyntaxError(
+      "Expected double-quoted property name in JSON at position 14 (line 1 column 15)",
+    );
+    expect(friendlyJsonError(e)).toBe(
+      "Invalid JSON at line 1, column 15: expected double-quoted property name",
+    );
+  });
+
+  it("falls back to the position for older V8 messages", () => {
+    const e = new SyntaxError("Unexpected token } in JSON at position 14");
+    expect(friendlyJsonError(e)).toBe(
+      "Invalid JSON at position 14: unexpected token }",
+    );
+  });
+
+  it("handles Firefox messages", () => {
+    const e = new SyntaxError(
+      "JSON.parse: expected property name or '}' at line 1 column 2 of the JSON data",
+    );
+    expect(friendlyJsonError(e)).toBe(
+      "Invalid JSON at line 1, column 2: expected property name or '}'",
+    );
+  });
+
+  it("handles messages without a location", () => {
+    const e = new SyntaxError("JSON Parse error: Unexpected EOF");
+    expect(friendlyJsonError(e)).toBe("Invalid JSON: unexpected EOF");
+  });
+
+  it("returns a generic message for other errors", () => {
+    expect(friendlyJsonError(new Error("boom"))).toBe("Invalid JSON");
   });
 });

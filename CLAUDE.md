@@ -13,11 +13,11 @@
 
 # Commands
 - Install: npm install
-- Dev: npm dev
-- Lint: npm lint
-- Typecheck: npm typecheck
+- Dev: npm run dev
+- Lint: npm run lint
+- Typecheck: npm run typecheck
 - Test: npm test
-- Build: npm build
+- Build: npm run build
 
 # Product priorities
 - Preserve existing UX unless a change clearly improves usability.

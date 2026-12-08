@@ -24,10 +24,10 @@ export function RelatedTools({
             href={`/tools/${t.slug}`}
             className="rounded-lg border border-gray-200 bg-white p-4 transition-colors hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-gray-600 dark:hover:bg-gray-800"
           >
-            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-gray-600 dark:bg-gray-800 dark:text-gray-400">
               {t.category}
             </span>
-            <p className="mt-1.5 font-medium text-gray-900 dark:text-gray-100">{t.name}</p>
+            <h3 className="mt-1.5 font-medium text-gray-900 dark:text-gray-100">{t.name}</h3>
             <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">{t.description}</p>
           </Link>
         ))}

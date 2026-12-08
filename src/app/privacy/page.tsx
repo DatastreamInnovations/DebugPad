@@ -9,7 +9,7 @@ export const metadata = buildMetadata("/privacy", {
 });
 
 const LINK_CLASS =
-  "text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300";
+  "text-blue-600 underline hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300";
 const H2_CLASS = "pt-4 text-lg font-semibold text-gray-900 dark:text-gray-100";
 const LIST_CLASS = "list-disc space-y-2 pl-6";
 

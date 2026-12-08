@@ -49,32 +49,37 @@ export function minifyJson(input: string): JsonResult {
 
 /**
  * Extract a user-friendly message from a JSON parse error.
- * Most engines include "at position N" or "at line L column C" —
- * we normalise those into a consistent format.
+ * Engines report the location differently ("at position N", "at line L
+ * column C", or both); the location is stated once, line and column first.
  */
-function friendlyJsonError(e: unknown): string {
+export function friendlyJsonError(e: unknown): string {
   if (!(e instanceof SyntaxError)) return "Invalid JSON";
   const msg = e.message;
+  const detail = cleanMessage(msg);
+  const suffix = detail ? `: ${detail}` : "";
 
-  // V8 / Node / Chrome: "... at position 42"
+  // Firefox, and V8 since Node 20 / Chrome 114: "... line 3 column 5"
+  const lineColMatch = msg.match(/line (\d+) column (\d+)/);
+  if (lineColMatch) {
+    return `Invalid JSON at line ${lineColMatch[1]}, column ${lineColMatch[2]}${suffix}`;
+  }
+
+  // Older V8: "... at position 42"
   const posMatch = msg.match(/at position (\d+)/);
   if (posMatch) {
-    return `Invalid JSON at position ${posMatch[1]}: ${cleanMessage(msg)}`;
+    return `Invalid JSON at position ${posMatch[1]}${suffix}`;
   }
 
-  // Firefox: "... at line 3 column 5"
-  const lineColMatch = msg.match(/at line (\d+) column (\d+)/);
-  if (lineColMatch) {
-    return `Invalid JSON at line ${lineColMatch[1]}, column ${lineColMatch[2]}: ${cleanMessage(msg)}`;
-  }
-
-  return `Invalid JSON: ${cleanMessage(msg)}`;
+  return `Invalid JSON${suffix}`;
 }
 
-/** Strip the engine-specific prefix from the error message. */
+/** Strip the engine-specific prefix and location from the error message. */
 function cleanMessage(msg: string): string {
   return msg
     .replace(/^JSON\.parse:\s*/, "")
+    .replace(/^JSON Parse error:\s*/, "")
+    .replace(/\s+(in JSON )?at position \d+.*$/, "")
+    .replace(/\s+at line \d+ column \d+.*$/, "")
     .replace(/^Unexpected/, "unexpected")
     .replace(/^Expected/, "expected");
 }

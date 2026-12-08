@@ -1,4 +1,5 @@
 import { JSONPath } from "jsonpath-plus";
+import { friendlyJsonError } from "@/features/json-tool/lib";
 import type { FormatResult, QueryResult } from "./types";
 
 export function validateJson(input: string): FormatResult {
@@ -64,35 +65,4 @@ export function executeJsonPath(input: string, path: string): QueryResult {
       error: e instanceof Error ? e.message : "Invalid JSONPath expression",
     };
   }
-}
-
-/* ------------------------------------------------------------------ */
-/*  Internal helpers                                                   */
-/* ------------------------------------------------------------------ */
-
-/** Translate raw JSON.parse errors into user-friendly messages. */
-function friendlyJsonError(e: unknown): string {
-  if (!(e instanceof SyntaxError)) return "Invalid JSON";
-  const msg = e.message;
-
-  // V8: "... at position 42"
-  const posMatch = msg.match(/at position (\d+)/);
-  if (posMatch) {
-    return `Invalid JSON at position ${posMatch[1]}: ${cleanMessage(msg)}`;
-  }
-
-  // Firefox: "... at line 3 column 5"
-  const lineColMatch = msg.match(/at line (\d+) column (\d+)/);
-  if (lineColMatch) {
-    return `Invalid JSON at line ${lineColMatch[1]}, column ${lineColMatch[2]}: ${cleanMessage(msg)}`;
-  }
-
-  return `Invalid JSON: ${cleanMessage(msg)}`;
-}
-
-function cleanMessage(msg: string): string {
-  return msg
-    .replace(/^JSON\.parse:\s*/, "")
-    .replace(/^Unexpected/, "unexpected")
-    .replace(/^Expected/, "expected");
 }

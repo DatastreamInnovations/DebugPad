@@ -64,39 +64,39 @@ export default function HowItWorksPage() {
           </p>
           <ul className="list-disc space-y-1 pl-6">
             <li>
-              <Link href="/tools/base64" className="text-blue-600 underline">
+              <Link href="/tools/base64" className="text-blue-600 underline dark:text-blue-400">
                 Base64 Encode/Decode
               </Link>{" "}
               — convert text to and from Base64, with optional Gzip compression.{" "}
               <Link
                 href="/tools/base64/how-it-works"
-                className="text-blue-600 underline"
+                className="text-blue-600 underline dark:text-blue-400"
               >
                 How the Base64 encoder works &rarr;
               </Link>
             </li>
             <li>
-              <Link href="/tools/jwt" className="text-blue-600 underline">
+              <Link href="/tools/jwt" className="text-blue-600 underline dark:text-blue-400">
                 JWT Inspector
               </Link>{" "}
               — decode JSON Web Tokens and inspect headers, payloads, and
               standard claims with human-readable timestamps.{" "}
               <Link
                 href="/tools/jwt/how-it-works"
-                className="text-blue-600 underline"
+                className="text-blue-600 underline dark:text-blue-400"
               >
                 How the JWT decoder works &rarr;
               </Link>
             </li>
             <li>
-              <Link href="/tools/totp" className="text-blue-600 underline">
+              <Link href="/tools/totp" className="text-blue-600 underline dark:text-blue-400">
                 TOTP Generator
               </Link>{" "}
               — generate time-based one-time passwords from a secret, with
               configurable digits, period, and algorithm.{" "}
               <Link
                 href="/tools/totp/how-it-works"
-                className="text-blue-600 underline"
+                className="text-blue-600 underline dark:text-blue-400"
               >
                 How the TOTP generator works &rarr;
               </Link>
@@ -104,7 +104,7 @@ export default function HowItWorksPage() {
             <li>
               <Link
                 href="/tools/data-inspector"
-                className="text-blue-600 underline"
+                className="text-blue-600 underline dark:text-blue-400"
               >
                 JSON / XML Inspector
               </Link>{" "}
@@ -112,20 +112,20 @@ export default function HowItWorksPage() {
               XPath queries against documents.{" "}
               <Link
                 href="/tools/data-inspector/how-it-works"
-                className="text-blue-600 underline"
+                className="text-blue-600 underline dark:text-blue-400"
               >
                 How the JSON / XML inspector works &rarr;
               </Link>
             </li>
             <li>
-              <Link href="/tools/json" className="text-blue-600 underline">
+              <Link href="/tools/json" className="text-blue-600 underline dark:text-blue-400">
                 JSON Formatter &amp; Validator
               </Link>{" "}
               — validate, pretty-print, and minify JSON with friendly error
               messages.{" "}
               <Link
                 href="/tools/json/how-it-works"
-                className="text-blue-600 underline"
+                className="text-blue-600 underline dark:text-blue-400"
               >
                 How the JSON formatter works &rarr;
               </Link>
