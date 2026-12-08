@@ -204,7 +204,11 @@ export function DataInspectorTool() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && hasInput && hasQuery) handleRunQuery();
+            if (e.key !== "Enter") return;
+            // Enter confirms an IME candidate; do not run the query mid-composition.
+            // keyCode 229 covers Safari, which reports isComposing=false on that keydown.
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+            if (hasInput && hasQuery) handleRunQuery();
           }}
           placeholder={
             mode === "json"
