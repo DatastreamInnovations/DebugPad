@@ -207,6 +207,55 @@ export function ToolTextarea({
   );
 }
 
+/**
+ * Read-only result pane. A <pre> rather than a textarea so the content can
+ * carry markup such as syntax colours. It is focusable, so keyboard users
+ * can scroll it, and named by its visible label.
+ *
+ * Inside `ToolWorkspace` it takes the height of the input next to it.
+ */
+export function ToolOutput({
+  id,
+  label,
+  actions,
+  placeholder,
+  children,
+}: {
+  id: string;
+  label: string;
+  actions?: React.ReactNode;
+  /** Shown, muted, while there is no content. */
+  placeholder?: string;
+  children?: React.ReactNode;
+}) {
+  const labelId = `${id}-label`;
+  const isEmpty = children === undefined || children === null || children === "";
+
+  return (
+    <div className="flex min-w-0 flex-col">
+      <div className="mb-1.5 flex min-h-9 items-center justify-between gap-2">
+        <span id={labelId} className={TOOL_LABEL_CLASS}>
+          {label}
+        </span>
+        {actions && <div className="flex gap-2">{actions}</div>}
+      </div>
+      <pre
+        id={id}
+        tabIndex={0}
+        role="region"
+        aria-labelledby={labelId}
+        className={`${FIELD_CLASS} ${FIELD_READONLY_CLASS} min-h-40 flex-1 overflow-auto max-lg:max-h-96 lg:basis-0`}
+      >
+        {isEmpty ? (
+          <span className="text-gray-500 dark:text-gray-400">{placeholder}</span>
+        ) : (
+          children
+        )}
+      </pre>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /*  Copy                                                               */
 /* ------------------------------------------------------------------ */

@@ -16,7 +16,7 @@ export const faq: FaqItem[] = [
   {
     question: "Does formatting change my data?",
     answer:
-      "Usually only whitespace changes, but the document is parsed and written out again, so there are exceptions. Number notation is normalised (1.0 becomes 1), integers above 2^53 lose precision, keys that look like integers move to the front, and a duplicate key keeps only its last value.",
+      "No. Only the whitespace between tokens changes. Numbers keep their notation and every digit, keys stay in their order, duplicate keys are kept, and string escapes are left as written.",
   },
 ];
 

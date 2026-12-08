@@ -4,8 +4,6 @@ import {
   validateJson,
   formatJson,
   minifyJson,
-  friendlyJsonError,
-  jsonErrorOffset,
 } from "./lib";
 
 /* ------------------------------------------------------------------ */
@@ -226,82 +224,27 @@ describe("minifyJson", () => {
     expect(r).toEqual({ ok: true, data: "null" });
   });
 });
-/* ------------------------------------------------------------------ */
-/*  friendlyJsonError                                                  */
-/* ------------------------------------------------------------------ */
-
-describe("friendlyJsonError", () => {
-  it("states the location once for current V8 messages", () => {
-    const e = new SyntaxError(
-      "Expected double-quoted property name in JSON at position 14 (line 1 column 15)",
-    );
-    expect(friendlyJsonError(e)).toBe(
-      "Invalid JSON at line 1, column 15: expected double-quoted property name",
-    );
-  });
-
-  it("falls back to the position for older V8 messages", () => {
-    const e = new SyntaxError("Unexpected token } in JSON at position 14");
-    expect(friendlyJsonError(e)).toBe(
-      "Invalid JSON at position 14: unexpected token }",
-    );
-  });
-
-  it("handles Firefox messages", () => {
-    const e = new SyntaxError(
-      "JSON.parse: expected property name or '}' at line 1 column 2 of the JSON data",
-    );
-    expect(friendlyJsonError(e)).toBe(
-      "Invalid JSON at line 1, column 2: expected property name or '}'",
-    );
-  });
-
-  it("handles messages without a location", () => {
-    const e = new SyntaxError("JSON Parse error: Unexpected EOF");
-    expect(friendlyJsonError(e)).toBe("Invalid JSON: unexpected EOF");
-  });
-
-  it("returns a generic message for other errors", () => {
-    expect(friendlyJsonError(new Error("boom"))).toBe("Invalid JSON");
-  });
-});
 
 /* ------------------------------------------------------------------ */
-/*  jsonErrorOffset                                                    */
+/*  Fidelity and error position                                        */
 /* ------------------------------------------------------------------ */
 
-describe("jsonErrorOffset", () => {
-  it("converts line and column to an offset", () => {
-    const input = '{\n  "a": 1,\n  b: 2\n}';
-    const offset = jsonErrorOffset(input, "Invalid JSON at line 3, column 3: x");
-    expect(offset).toBe(input.indexOf("b: 2"));
+describe("lossless behaviour", () => {
+  it("does not alter numbers, key order or duplicate keys", () => {
+    const r = formatJson('{"b":1.0,"2":12345678901234567890,"b":1e2}');
+    expect(r).toEqual({
+      ok: true,
+      data: '{\n  "b": 1.0,\n  "2": 12345678901234567890,\n  "b": 1e2\n}',
+    });
+    expect(minifyJson('{ "n" : 1.0 }')).toEqual({ ok: true, data: '{"n":1.0}' });
   });
 
-  it("uses a bare position", () => {
-    expect(jsonErrorOffset('{"a":1,}', "Invalid JSON at position 7: x")).toBe(7);
-  });
-
-  it("accounts for leading whitespace removed before parsing", () => {
-    const input = '  \n{"a":1,}';
-    expect(jsonErrorOffset(input, "Invalid JSON at position 7: x")).toBe(10);
-  });
-
-  it("points at the real fault for an engine-reported error", () => {
-    const input = '{"name":"Ada",}';
-    const result = validateJson(input);
-    expect(result.ok).toBe(false);
-    if (result.ok) return;
-    const offset = jsonErrorOffset(input, result.error);
-    expect(offset).not.toBeNull();
-    expect(input[offset as number]).toBe("}");
-  });
-
-  it("returns null without a location or beyond the last line", () => {
-    expect(jsonErrorOffset("{", "Invalid JSON: unexpected EOF")).toBeNull();
-    expect(jsonErrorOffset("{", "Invalid JSON at line 5, column 1: x")).toBeNull();
-  });
-
-  it("never points past the end of the input", () => {
-    expect(jsonErrorOffset("{", "Invalid JSON at position 99: x")).toBe(1);
+  it("reports where the fault is, counting leading whitespace", () => {
+    const input = '  \n{"name":"Ada",}';
+    const r = validateJson(input);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.error).toContain("Invalid JSON at line 2, column 14");
+    expect(input[r.offset as number]).toBe(",");
   });
 });

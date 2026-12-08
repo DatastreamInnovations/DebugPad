@@ -7,15 +7,21 @@ import {
   formatTimestamp,
   isExpired,
   generateSampleToken,
-  reindentJson,
   type ParseResult,
 } from "./lib";
 import type { JwtPayload } from "./types";
+import { formatLossless } from "@/features/json-tool/engine";
 import { CopyButton, ToolBtn, ToolNotice, ToolStatus, ToolTextarea } from "@/components/tool-ui";
 import { announce } from "@/components/LiveAnnouncer";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useNowSeconds } from "@/hooks/useNowSeconds";
 import { analytics } from "@/lib/analytics";
+
+/** Indent decoded JSON; fall back to the raw text if it cannot be laid out. */
+function indent(json: string): string {
+  const result = formatLossless(json);
+  return result.ok ? result.data : json;
+}
 
 const KNOWN_CLAIMS: Record<string, string> = {
   iss: "Issuer",
@@ -69,8 +75,8 @@ export function JwtTool() {
 
   // Indent the decoded text itself. Parsing and re-serialising would alter
   // integers above 2^53, so display and Copy both use these strings.
-  const headerText = result?.ok ? reindentJson(result.data.rawHeader) : "";
-  const payloadText = result?.ok ? reindentJson(result.data.rawPayload) : "";
+  const headerText = result?.ok ? indent(result.data.rawHeader) : "";
+  const payloadText = result?.ok ? indent(result.data.rawPayload) : "";
 
   return (
     <div className="space-y-6">

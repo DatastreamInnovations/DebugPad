@@ -140,13 +140,15 @@ test("JSON is checked on paste, and an error keeps the last valid output", async
   await input.fill('{"a":1,"big":12345678901234567890}');
   await expect(status).toContainText("Valid JSON");
   const output = page.getByLabel("Output", { exact: true });
-  await expect(output).toHaveValue(/"a": 1/);
+  await expect(output).toContainText('"a": 1');
+  // Lossless: a 20-digit integer is shown exactly as typed.
+  await expect(output).toContainText("12345678901234567890");
 
   // Break the input: the status names the fault, the old output stays, marked stale.
   await input.fill('{"a":1,}');
   await expect(status).toContainText("Invalid JSON");
   await expect(input).toHaveAttribute("aria-invalid", "true");
-  await expect(page.getByLabel("Output (last valid result)")).toHaveValue(/"a": 1/);
+  await expect(page.getByLabel("Output (last valid result)")).toContainText('"a": 1');
   await expect(page.getByRole("button", { name: "Copy output" })).toBeDisabled();
   await expect(page.locator('main [role="alert"]')).toHaveCount(0);
 
@@ -156,7 +158,23 @@ test("JSON is checked on paste, and an error keeps the last valid output", async
   const selected = await input.evaluate((el: HTMLTextAreaElement) =>
     el.value.slice(el.selectionStart, el.selectionEnd),
   );
-  expect(selected).toBe("}");
+  expect(selected).toBe(",");
+});
+
+test("invalid JSON can be repaired, but only when the user applies it", async ({ page }) => {
+  await page.goto("/tools/json");
+  const input = page.getByLabel("JSON Input");
+  const broken = "{name: 'Ada', id: 12345678901234567890,} // note";
+  await input.fill(broken);
+
+  await expect(page.getByText("This can be repaired:")).toBeVisible();
+  // Offered, not applied.
+  await expect(input).toHaveValue(broken);
+
+  await page.getByRole("button", { name: "Apply repair" }).click();
+  await expect(input).toHaveValue('{"name": "Ada", "id": 12345678901234567890} ');
+  await expect(page.locator("#json-status")).toContainText("Valid JSON");
+  await expect(page.getByText("This can be repaired:")).toHaveCount(0);
 });
 
 test("Ctrl+Enter formats, and an empty input gets an answer instead of a dead button", async ({ page }) => {
@@ -171,7 +189,7 @@ test("Ctrl+Enter formats, and an empty input gets an answer instead of a dead bu
   await input.fill('{"b":[1,2]}');
   await input.press("Control+Enter");
   await expect(status).toContainText("formatted");
-  await expect(page.getByLabel("Output", { exact: true })).toHaveValue('{\n  "b": [\n    1,\n    2\n  ]\n}');
+  await expect(page.getByLabel("Output", { exact: true })).toHaveText('{\n  "b": [\n    1,\n    2\n  ]\n}');
 });
 
 test("the JSON Formatter and the Inspector keep their own pages", async ({ page }) => {

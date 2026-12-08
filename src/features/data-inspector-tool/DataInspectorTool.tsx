@@ -4,11 +4,14 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { DataMode, FormatResult, QueryResult } from "./types";
 import { validateJson, formatJson, minifyJson, executeJsonPath } from "./json-utils";
 import { validateXml, formatXml, minifyXml, executeXPath } from "./xml-utils";
-import { jsonErrorOffset } from "@/features/json-tool/lib";
+import { repairJson, type Repair, type RepairKind } from "@/features/json-tool/engine";
+import { JsonHighlight } from "@/features/json-tool/JsonHighlight";
 import {
   CopyButton,
   SegmentedControl,
   ToolBtn,
+  ToolNotice,
+  ToolOutput,
   ToolStatus,
   ToolTextarea,
   ToolWorkspace,
@@ -70,7 +73,22 @@ type Status =
   | { kind: "idle" }
   | { kind: "empty" }
   | { kind: "ok"; text: string }
-  | { kind: "error"; text: string };
+  | { kind: "error"; text: string; offset: number | null };
+
+/** "remove 1 trailing comma", "quote 2 property names", ... */
+function describeFix(kind: RepairKind, count: number): string {
+  const plural = count === 1 ? "" : "s";
+  switch (kind) {
+    case "trailing-comma":
+      return `remove ${count} trailing comma${plural}`;
+    case "single-quotes":
+      return `change ${count} single-quoted string${plural} to double quotes`;
+    case "unquoted-key":
+      return `put ${count} property name${plural} in double quotes`;
+    case "comment":
+      return `remove ${count} comment${plural}`;
+  }
+}
 
 const RUNNERS: Record<DataMode, Record<Action, (input: string) => FormatResult>> = {
   json: { format: formatJson, minify: minifyJson, validate: validateJson },
@@ -103,6 +121,8 @@ export function DataInspectorTool({
   // True while the output belongs to an earlier, valid version of the input.
   const [stale, setStale] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  // A mechanical fix for the current invalid JSON, offered but never applied unasked.
+  const [repair, setRepair] = useState<Repair | null>(null);
   const [queryResult, setQueryResult] = useState<QueryResult | null>(null);
   // Bumped on every explicit action so a repeated, identical result is announced again.
   const [runCount, setRunCount] = useState(0);
@@ -136,6 +156,7 @@ export function DataInspectorTool({
     if (!text.trim()) {
       setOutput("");
       setStale(false);
+      setRepair(null);
       setStatus({ kind: "idle" });
       return null;
     }
@@ -146,6 +167,7 @@ export function DataInspectorTool({
       setOutput(result.data);
       setOutputKind(kind);
       setStale(false);
+      setRepair(null);
       setStatus({
         kind: "ok",
         text:
@@ -155,7 +177,8 @@ export function DataInspectorTool({
       });
     } else {
       setStale(output.length > 0);
-      setStatus({ kind: "error", text: result.error });
+      setRepair(currentMode === "json" ? repairJson(text) : null);
+      setStatus({ kind: "error", text: result.error, offset: result.offset ?? null });
     }
     return result;
   }
@@ -201,7 +224,17 @@ export function DataInspectorTool({
     setOutput("");
     setStale(false);
     setQueryResult(null);
+    setRepair(null);
     setStatus({ kind: "idle" });
+  }
+
+  /** Replace the input with the repaired document. Only ever on request. */
+  function applyRepair() {
+    if (!repair) return;
+    setInput(repair.text);
+    setRunCount((n) => n + 1);
+    evaluate(repair.text, outputKind, mode);
+    inputRef.current?.focus();
   }
 
   function handleRunQuery() {
@@ -233,6 +266,7 @@ export function DataInspectorTool({
     setOutput("");
     setStale(false);
     setQueryResult(null);
+    setRepair(null);
     setStatus({ kind: "idle" });
   }
 
@@ -241,10 +275,7 @@ export function DataInspectorTool({
   const hasOutput = output.length > 0;
   const hasError = status.kind === "error";
   const queryFailed = queryResult !== null && !queryResult.ok;
-  const errorOffset =
-    status.kind === "error" && mode === "json"
-      ? jsonErrorOffset(input, status.text)
-      : null;
+  const errorOffset = status.kind === "error" ? status.offset : null;
 
   function goToError() {
     const field = inputRef.current;
@@ -266,6 +297,7 @@ export function DataInspectorTool({
 
       <ToolWorkspace
         status={
+          <>
           <ToolStatus
             id={statusId}
             variant={status.kind === "ok" ? "success" : status.kind === "error" ? "error" : "info"}
@@ -289,6 +321,32 @@ export function DataInspectorTool({
               )}
             </span>
           </ToolStatus>
+          {repair && (
+            <ToolNotice variant="info">
+              <p>
+                <strong>This can be repaired:</strong>{" "}
+                {repair.fixes.map((fix) => describeFix(fix.kind, fix.count)).join(", ")}.
+                Repair changes your input; nothing else in it is touched.
+              </p>
+              <details className="mt-2">
+                <summary className="cursor-pointer rounded-sm font-medium">
+                  Preview the repaired JSON
+                </summary>
+                <pre
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Repaired JSON preview"
+                  className="mt-2 max-h-60 overflow-auto rounded-md border border-blue-200 bg-white p-2 font-mono text-xs text-gray-900 dark:border-blue-800 dark:bg-gray-900 dark:text-gray-100"
+                >
+                  {repair.text}
+                </pre>
+              </details>
+              <div className="mt-2">
+                <ToolBtn onClick={applyRepair}>Apply repair</ToolBtn>
+              </div>
+            </ToolNotice>
+          )}
+          </>
         }
         toolbar={
           <>
@@ -337,13 +395,10 @@ export function DataInspectorTool({
           />
         }
         output={
-          <ToolTextarea
+          <ToolOutput
             id={`${idPrefix}-output`}
             // The label says so in words when the output no longer matches the input.
             label={stale ? "Output (last valid result)" : "Output"}
-            value={output}
-            readOnly
-            rows={14}
             placeholder="The result appears here."
             actions={
               <CopyButton
@@ -354,7 +409,9 @@ export function DataInspectorTool({
                 disabled={!hasOutput || stale}
               />
             }
-          />
+          >
+            {hasOutput && (mode === "json" ? <JsonHighlight json={output} /> : output)}
+          </ToolOutput>
         }
       />
 

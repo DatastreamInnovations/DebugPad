@@ -70,52 +70,55 @@ export default function JsonHowItWorksPage() {
 
       <GuideSection title="How JSON parsing works">
         <p>
-          All three modes start with the same step: parsing the input using the
-          browser&apos;s built-in <code>JSON.parse</code>. This is the same
-          parser your JavaScript runtime uses, so the result is authoritative —
-          if <code>JSON.parse</code> accepts the input, it is valid JSON.
+          All three modes start with the same step: the tool reads the input
+          token by token (brackets, strings, numbers, <code>true</code>,{" "}
+          <code>false</code>, <code>null</code>) and checks that the tokens
+          form exactly one value under the JSON grammar of RFC 8259. Its tests
+          compare the verdict with the browser&apos;s built-in{" "}
+          <code>JSON.parse</code> on a set of valid and invalid documents.
         </p>
         <p>
-          When parsing fails, <code>JSON.parse</code> throws a{" "}
-          <code>SyntaxError</code> with a message that varies by browser engine:
+          Using its own reader lets the tool give the same message in every
+          browser, with line and column, and name common causes:
         </p>
         <ul className="list-disc space-y-1 pl-6">
+          <li>a trailing comma after the last entry,</li>
+          <li>single quotes instead of double quotes,</li>
+          <li>a property name without quotes,</li>
+          <li>a comment,</li>
           <li>
-            Chrome and Node.js report <em>at position N</em> (a byte offset
-            from the start of the input).
-          </li>
-          <li>
-            Firefox reports <em>at line L column C</em> (a line and column
-            number).
+            a word from another language, such as <code>True</code> or{" "}
+            <code>None</code>.
           </li>
         </ul>
         <p>
-          The tool normalises these into a consistent format so you always see
-          where the problem is, regardless of which browser you use.
+          For the first four, the tool can offer a repair. It shows the
+          repaired document first and changes your input only when you apply
+          it.
         </p>
       </GuideSection>
 
       <GuideSection title="What formatting does">
         <p>
-          The format operation parses the input, then serialises it back using{" "}
-          <code>JSON.stringify(value, null, 2)</code>. This produces a canonical
-          representation with 2-space indentation, one key per line for objects,
-          and one element per line for arrays.
+          The format operation writes the tokens back out with 2-space
+          indentation, one key per line for objects and one element per line
+          for arrays. Only the whitespace between tokens changes.
         </p>
         <p>
-          A side effect of this round-trip is that any duplicate keys, trailing
-          commas, or other non-standard extensions are rejected, since{" "}
-          <code>JSON.parse</code> does not accept them. The output is always
-          spec-compliant JSON.
+          The values are never converted to JavaScript values and back. That
+          matters because such a round trip alters data: integers above 2^53
+          lose digits, <code>1.0</code> becomes <code>1</code>, keys that look
+          like integers move to the front, and a duplicate key keeps only its
+          last value. Here, numbers keep every digit and their notation, keys
+          keep their order, and duplicate keys stay.
         </p>
       </GuideSection>
 
       <GuideSection title="What minification does">
         <p>
-          The minify operation parses the input and serialises it back using{" "}
-          <code>JSON.stringify(value)</code> — without an indent argument. This
-          produces the most compact valid JSON representation, with all
-          whitespace between tokens removed.
+          The minify operation writes the same tokens back out with no
+          whitespace between them. This is the most compact form of the
+          document; the values are untouched, as with formatting.
         </p>
         <p>
           Minification is useful when you need to embed a JSON payload in a URL
@@ -131,10 +134,9 @@ export default function JsonHowItWorksPage() {
           The page makes no API calls to validate, format, or minify your data.
         </p>
         <p>
-          The tool uses only the browser&apos;s built-in <code>JSON.parse</code>{" "}
-          and <code>JSON.stringify</code> — no external libraries are involved
-          for the core JSON operations. Processing is instant and works entirely
-          on your device.
+          The JSON reader and writer are part of the page&apos;s own code — no
+          external libraries are involved for the core JSON operations.
+          Processing works entirely on your device.
         </p>
       </GuideSection>
 
