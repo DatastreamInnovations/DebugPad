@@ -3,9 +3,66 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* System monospace: the "instrument" voice for headings, labels, buttons
+     and data. No font download. */
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/*
+ * Semantic colours. Components use these names (text-ink, bg-surface,
+ * border-control, ...) instead of palette steps, so a role has one value
+ * per theme and src/styles/tokens.test.ts can check every pairing for
+ * contrast. Values are plain hex so that test can read them.
+ */
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-label: var(--label);
+  --color-muted: var(--muted);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-signal: var(--signal);
+  --color-on-signal: var(--on-signal);
 }
 
 @layer base {
+  :root {
+    /* Backgrounds */
+    --page: #f9fafb;
+    --surface: #ffffff;
+    --sunken: #f3f4f6;
+    /* Text */
+    --ink: #101828;
+    --label: #364153;
+    --muted: #4a5565;
+    --link: #155dfc;
+    --link-hover: #1447e6;
+    /* Borders: line is decorative, control marks an input or button (3:1) */
+    --line: #e5e7eb;
+    --control: #6a7282;
+    /* The one accent. A fill or an edge, never text on a light background. */
+    --signal: #fbbf24;
+    --on-signal: #030712;
+  }
+  .dark {
+    --page: #030712;
+    --surface: #101828;
+    --sunken: #1e2939;
+    --ink: #f3f4f6;
+    --label: #d1d5dc;
+    --muted: #99a1af;
+    --link: #51a2ff;
+    --link-hover: #8ec5ff;
+    --line: #364153;
+    --control: #6a7282;
+    --signal: #fbbf24;
+    --on-signal: #030712;
+  }
+
   /* Native controls, scrollbars and form widgets follow the active theme. */
   html {
     color-scheme: light;
@@ -17,11 +74,16 @@
   /* One focus indicator for every control. An outline (not a box-shadow)
      so it stays visible in forced-colors mode. */
   :focus-visible {
-    outline: 2px solid var(--color-blue-600);
+    outline: 2px solid var(--link);
     outline-offset: 2px;
   }
-  .dark :focus-visible {
-    outline-color: var(--color-blue-400);
+
+  /* Page and section headings speak in the monospace voice; prose and FAQ
+     questions stay in the text face. */
+  h1,
+  h2 {
+    font-family: var(--font-mono);
+    letter-spacing: -0.02em;
   }
 
   /* Long tokens in inline code (a Base64 segment, a URL) must wrap instead

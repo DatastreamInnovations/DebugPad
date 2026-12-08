@@ -34,7 +34,7 @@ export function JsonContent() {
           Need to pull values out of a document rather than reformat it? The{" "}
           <Link
             href="/tools/data-inspector"
-            className="text-blue-600 underline dark:text-blue-400"
+            className="text-link underline"
           >
             JSON / XML Inspector
           </Link>{" "}

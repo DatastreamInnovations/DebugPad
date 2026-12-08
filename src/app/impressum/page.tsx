@@ -9,17 +9,17 @@ export const metadata = buildMetadata("/impressum", {
 });
 
 const LINK_CLASS =
-  "text-blue-600 underline hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300";
-const HEADING_CLASS = "text-lg font-semibold text-gray-900 dark:text-gray-100";
+  "text-link underline hover:text-link-hover";
+const HEADING_CLASS = "text-lg font-semibold text-ink";
 
 export default function ImpressumPage() {
   return (
     <PageContainer>
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+        <h1 className="text-2xl font-bold text-ink">
           Legal Notice (<span lang="de">Impressum</span>)
         </h1>
-        <div className="mt-6 max-w-none space-y-4 text-gray-600 dark:text-gray-400">
+        <div className="mt-6 max-w-none space-y-4 text-muted">
           <h2 className={HEADING_CLASS}>Service provider (<span lang="de">Diensteanbieter</span>)</h2>
           <p>
             Sebastian Vonhoff

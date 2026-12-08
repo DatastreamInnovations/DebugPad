@@ -6,7 +6,7 @@ import { breadcrumbSchema, type Crumb } from "@/lib/structured-data";
 export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
   return (
     <>
-      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-gray-500 dark:text-gray-400">
+      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
         <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {crumbs.map((crumb, index) => {
             const isLast = index === crumbs.length - 1;

@@ -51,14 +51,14 @@ export function ToolShell({
       <JsonLd data={toolSchema({ slug, name, description })} />
 
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{h1 ?? name}</h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-400">{description}</p>
+        <h1 className="text-2xl font-bold text-ink">{h1 ?? name}</h1>
+        <p className="mt-2 text-muted">{description}</p>
       </div>
 
       {children}
 
       {/* Privacy notice — consistent across all tools */}
-      <p className="mt-6 text-xs text-gray-600 dark:text-gray-400">
+      <p className="mt-6 text-xs text-muted">
         Your input is processed in your browser and is not uploaded.
       </p>
 
@@ -86,7 +86,7 @@ export function ToolShell({
         <div className="mt-8 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-900">
           <Link
             href={guideHref}
-            className="text-sm font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
+            className="text-sm font-medium text-link hover:text-link-hover"
           >
             {guideLabel ?? "How does this tool work?"} &rarr;
           </Link>

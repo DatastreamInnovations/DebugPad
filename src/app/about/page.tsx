@@ -9,12 +9,12 @@ export const metadata = buildMetadata("/about", {
 export default function AboutPage() {
   return (
     <PageContainer>
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">About</h1>
-      <div className="mt-6 max-w-none space-y-4 text-gray-600 dark:text-gray-400">
+      <h1 className="text-2xl font-bold text-ink">About</h1>
+      <div className="mt-6 max-w-none space-y-4 text-muted">
         <p>
           DebugPad is a collection of free, fast, client-side developer
-          utilities. Every tool runs entirely in your browser — no data is ever
-          sent to a server.
+          utilities. Every tool runs entirely in your browser; your input is
+          not uploaded.
         </p>
         <p>
           Built with performance and privacy in mind, DebugPad is open source

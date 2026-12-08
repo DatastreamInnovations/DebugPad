@@ -51,12 +51,12 @@ export default function RootLayout({
         )}
       </head>
       <body
-        className={`${inter.className} flex min-h-screen min-h-dvh flex-col bg-gray-50 text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100`}
+        className={`${inter.className} flex min-h-screen min-h-dvh flex-col bg-page text-ink antialiased`}
       >
         <JsonLd data={websiteSchema()} />
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-gray-900 dark:focus:bg-gray-900 dark:focus:text-gray-100"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-ink"
         >
           Skip to main content
         </a>

@@ -34,10 +34,10 @@ export default function JsonHowItWorksPage() {
       ]}
       article={{ path: PATH, headline: HEADLINE, description: DESCRIPTION }}
     >
-      <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+      <h1 className="text-3xl font-bold tracking-tight text-ink">
         How the JSON Formatter &amp; Validator Works
       </h1>
-      <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
+      <p className="mt-4 text-lg text-muted">
         A plain-language explanation of JSON formatting, validation, and why
         this tool processes everything locally in your browser.
       </p>
@@ -53,7 +53,7 @@ export default function JsonHowItWorksPage() {
       <GuideSection title="What this tool does">
         <p>
           The{" "}
-          <Link href="/tools/json" className="text-blue-600 underline dark:text-blue-400">
+          <Link href="/tools/json" className="text-link underline">
             JSON Formatter &amp; Validator
           </Link>{" "}
           lets you paste raw JSON and instantly validate it, pretty-print it
@@ -213,7 +213,7 @@ export default function JsonHowItWorksPage() {
           from your JSON, see the{" "}
           <Link
             href="/tools/data-inspector"
-            className="text-blue-600 underline dark:text-blue-400"
+            className="text-link underline"
           >
             JSON / XML Inspector
           </Link>

@@ -34,10 +34,10 @@ export default function DataInspectorHowItWorksPage() {
       ]}
       article={{ path: PATH, headline: HEADLINE, description: DESCRIPTION }}
     >
-      <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+      <h1 className="text-3xl font-bold tracking-tight text-ink">
         How the JSON / XML Inspector Works
       </h1>
-      <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
+      <p className="mt-4 text-lg text-muted">
         A plain-language explanation of JSONPath and XPath querying, how the
         browser parses structured data, and why this tool processes everything
         locally on your device.
@@ -54,7 +54,7 @@ export default function DataInspectorHowItWorksPage() {
       <GuideSection title="What this tool does">
         <p>
           The{" "}
-          <Link href="/tools/data-inspector" className="text-blue-600 underline dark:text-blue-400">
+          <Link href="/tools/data-inspector" className="text-link underline">
             JSON / XML Inspector
           </Link>{" "}
           lets you paste a JSON or XML document, then validate it, format it,
@@ -75,7 +75,7 @@ export default function DataInspectorHowItWorksPage() {
           expression using the{" "}
           <a
             href="https://github.com/JSONPath-Plus/JSONPath"
-            className="text-blue-600 underline dark:text-blue-400"
+            className="text-link underline"
             target="_blank"
             rel="noopener noreferrer"
           >

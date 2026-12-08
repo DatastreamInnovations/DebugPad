@@ -457,7 +457,7 @@ export function TotpTool() {
                     ? `Current code ${currentCode.split("").join(" ")}`
                     : "Computing the current code"
                 }
-                className="flex gap-3 font-mono text-4xl font-semibold tracking-wider text-gray-900 dark:text-gray-100"
+                className="flex gap-3 font-mono text-4xl font-semibold tracking-wider text-ink"
               >
                 {splitCode(currentCode ?? "-".repeat(digits)).map((part, i) => (
                   <span key={i} className={currentCode ? undefined : "opacity-30"}>
@@ -488,13 +488,13 @@ export function TotpTool() {
                   style={{ width: `${(remaining / period) * 100}%` }}
                 />
               </div>
-              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+              <p className="mt-1 text-sm text-muted">
                 Next code in {remaining} s
               </p>
             </div>
           )}
           {hasCustomTime && windowStartMs !== null && (
-            <p className="mt-3 text-sm text-gray-600 dark:text-gray-400">
+            <p className="mt-3 text-sm text-muted">
               Valid from {formatUtc(windowStartMs)} until{" "}
               {formatUtc(windowStartMs + period * 1000)} (custom timestamp).
             </p>
@@ -554,7 +554,7 @@ export function TotpTool() {
                 aria-describedby={TIMESTAMP_STATUS_ID}
                 className={TOOL_INPUT_CLASS}
               />
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              <p className="mt-1 text-xs text-muted">
                 Leave empty to follow the clock of this device.
               </p>
             </div>
@@ -624,7 +624,7 @@ export function TotpTool() {
                       aria-label="QR code of the otpauth URI"
                       viewBox={`0 0 ${qr.size} ${qr.size}`}
                       shapeRendering="crispEdges"
-                      className="h-56 w-56 rounded-md border border-gray-500 dark:border-gray-500"
+                      className="h-56 w-56 rounded-md border border-control"
                     >
                       <rect width={qr.size} height={qr.size} fill="#ffffff" />
                       <path d={qr.path} fill="#000000" />
@@ -638,7 +638,7 @@ export function TotpTool() {
                 </ToolNotice>
               </>
             ) : (
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+              <p className="text-sm text-muted">
                 {hasSecret
                   ? "Fix the errors above to see the otpauth URI and QR code."
                   : "Enter a secret to see the otpauth URI and QR code."}
@@ -671,10 +671,10 @@ function AdjacentCode({
   return (
     <div className="flex items-center justify-between gap-3">
       <div>
-        <div className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
+        <div className="text-xs font-medium uppercase tracking-wide text-muted">
           {label}
         </div>
-        <div className="font-mono text-lg text-gray-900 dark:text-gray-100">
+        <div className="font-mono text-lg text-ink">
           {code ?? "—"}
         </div>
       </div>

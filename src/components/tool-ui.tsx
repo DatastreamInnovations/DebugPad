@@ -9,13 +9,14 @@ import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 /* ------------------------------------------------------------------ */
 
 const BTN_BASE =
-  "min-h-9 rounded-md border px-3 py-1 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:min-h-10";
+  "min-h-9 rounded-md border px-3 py-1 font-mono text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:min-h-10";
 const BTN_VARIANTS = {
   default:
-    "border-gray-500 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700",
-  // The one main action of a tool. Filled, so it reads as the default choice.
+    "border-control bg-surface text-label hover:bg-sunken dark:bg-sunken dark:hover:bg-gray-700",
+  // The one main action of a tool, in the signal colour. The dark border
+  // carries the 3:1 edge that amber on a light page cannot.
   primary:
-    "border-gray-900 bg-gray-900 text-white hover:bg-gray-700 dark:border-white dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200",
+    "border-gray-900 bg-signal text-on-signal hover:bg-amber-300 dark:border-signal",
 };
 
 /** Small action button used for Copy, Clear, Sample, etc. */
@@ -53,12 +54,12 @@ export function ToolToggle({
       aria-pressed={active}
       className={[
         // relative + z-10 on focus keeps the focus ring above the neighbours.
-        "relative px-3 py-1.5 text-sm font-medium transition-colors first:rounded-l-md last:rounded-r-md focus-visible:z-10",
+        "relative px-3 py-1.5 font-mono text-sm font-medium transition-colors first:rounded-l-md last:rounded-r-md focus-visible:z-10",
         active
           ? // System colours keep the selected state visible in forced-colors mode.
             "bg-gray-900 text-white dark:bg-white dark:text-gray-900 forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
-          : "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700",
-        divider ? "border-l border-gray-500 dark:border-gray-500" : "",
+          : "bg-surface text-label hover:bg-sunken dark:bg-sunken dark:hover:bg-gray-700",
+        divider ? "border-l border-control" : "",
       ].join(" ")}
     >
       {children}
@@ -80,6 +81,9 @@ const NOTICE_STYLES = {
 export type NoticeVariant = keyof typeof NOTICE_STYLES;
 
 const NOTICE_CLASS = "rounded-md border px-3 py-2 text-sm break-words";
+// The status rail: the same strip on every tool, monospace, with a heavy
+// left edge in the colour of the state. The words always carry the state too.
+const RAIL_CLASS = "rounded-md border border-l-4 px-3 py-2 font-mono text-sm break-words";
 
 /**
  * Static coloured banner for content that is part of the page, such as a
@@ -128,7 +132,7 @@ export function ToolStatus({
     // a display:none region is not observed), so it adds no blank gap.
     <div id={id} role="status" className={hasMessage ? undefined : "sr-only"}>
       {hasMessage && (
-        <div key={announceKey} className={`${NOTICE_CLASS} ${NOTICE_STYLES[variant]}`}>
+        <div key={announceKey} className={`${RAIL_CLASS} ${NOTICE_STYLES[variant]}`}>
           {children}
         </div>
       )}
@@ -140,13 +144,13 @@ export function ToolStatus({
 /*  Form fields                                                        */
 /* ------------------------------------------------------------------ */
 
-export const TOOL_LABEL_CLASS =
-  "text-sm font-medium text-gray-700 dark:text-gray-300";
+export const TOOL_LABEL_CLASS = "font-mono text-sm font-medium text-label";
 
 const FIELD_CLASS =
-  "w-full rounded-md border border-gray-500 px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 dark:border-gray-500 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400";
-const FIELD_EDITABLE_CLASS = "bg-white dark:bg-gray-900";
-const FIELD_READONLY_CLASS = "bg-gray-50 dark:bg-gray-800";
+  // 16px on touch devices: iOS zooms the page when a smaller field takes focus.
+  "w-full rounded-md border border-control px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus:border-link pointer-coarse:text-base";
+const FIELD_EDITABLE_CLASS = "bg-surface";
+const FIELD_READONLY_CLASS = "bg-sunken";
 
 /** Class string for a single-line code input that matches `ToolTextarea`. */
 export const TOOL_INPUT_CLASS = `${FIELD_CLASS} ${FIELD_EDITABLE_CLASS}`;
@@ -247,7 +251,7 @@ export function ToolOutput({
         className={`${FIELD_CLASS} ${FIELD_READONLY_CLASS} min-h-40 flex-1 overflow-auto max-lg:max-h-96 lg:basis-0`}
       >
         {isEmpty ? (
-          <span className="text-gray-500 dark:text-gray-400">{placeholder}</span>
+          <span className="text-muted">{placeholder}</span>
         ) : (
           children
         )}
@@ -300,7 +304,7 @@ export function CopyButton({
 /* ------------------------------------------------------------------ */
 
 export const TOOL_LEGEND_CLASS =
-  "mb-1.5 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400";
+  "mb-1.5 font-mono text-xs font-medium uppercase tracking-wide text-muted";
 
 /**
  * A small set of mutually exclusive options shown as joined buttons.
@@ -322,7 +326,7 @@ export function SegmentedControl<T extends string>({
     <fieldset>
       <legend className={TOOL_LEGEND_CLASS}>{legend}</legend>
       {/* No overflow-hidden here: it would clip the focus ring. */}
-      <div className="inline-flex rounded-md border border-gray-500 dark:border-gray-500">
+      <div className="inline-flex rounded-md border border-control">
         {options.map((option, index) => (
           <ToolToggle
             key={option.value}

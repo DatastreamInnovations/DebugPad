@@ -16,14 +16,14 @@ export default function HomePage() {
   return (
     <PageContainer>
       <div className="mb-10">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+        <h1 className="text-3xl font-bold text-ink">
           Free browser-based developer tools
         </h1>
-        <p className="mt-3 text-lg text-gray-600 dark:text-gray-400">
+        <p className="mt-3 text-lg text-muted">
           Free, fast, client-side developer tools. No ads, no cookies; your
           input stays in your browser.
         </p>
-        <p className="mt-3 max-w-3xl text-gray-600 dark:text-gray-400">
+        <p className="mt-3 max-w-3xl text-muted">
           DebugPad is a small set of utilities for everyday debugging:
           decode a JWT, encode or decode Base64 with optional gzip, generate
           TOTP codes from a secret, format and validate JSON, and test
@@ -44,10 +44,10 @@ export default function HomePage() {
               key={tool.slug}
               className="relative flex flex-col rounded-lg border border-gray-200 bg-white p-5 transition-colors hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-gray-600 dark:hover:bg-gray-800"
             >
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted">
                 {tool.category}
               </p>
-              <h2 className="mt-1 font-semibold text-gray-900 dark:text-gray-100">
+              <h2 className="mt-1 font-semibold text-ink">
                 <Link
                   href={`/tools/${tool.slug}`}
                   className="rounded-lg after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-blue-600 dark:focus-visible:after:outline-blue-400"
@@ -55,14 +55,14 @@ export default function HomePage() {
                   {tool.name}
                 </Link>
               </h2>
-              <p className="mt-1 flex-1 text-sm text-gray-600 dark:text-gray-400">
+              <p className="mt-1 flex-1 text-sm text-muted">
                 {tool.description}
               </p>
               <p className="mt-3 text-sm">
                 <Link
                   href={`/tools/${tool.slug}/how-it-works`}
                   aria-label={`${tool.name}: how it works`}
-                  className="relative z-10 text-blue-600 underline hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
+                  className="relative z-10 text-link underline hover:text-link-hover"
                 >
                   How it works
                 </Link>
@@ -70,7 +70,7 @@ export default function HomePage() {
             </div>
           ))}
           <div className="relative flex flex-col rounded-lg border border-dashed border-gray-300 p-5 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-900">
-            <h2 className="font-semibold text-gray-900 dark:text-gray-100">
+            <h2 className="font-semibold text-ink">
               <Link
                 href="/tools"
                 className="rounded-lg after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-blue-600 dark:focus-visible:after:outline-blue-400"
@@ -78,13 +78,13 @@ export default function HomePage() {
                 All tools
               </Link>
             </h2>
-            <p className="mt-1 flex-1 text-sm text-gray-600 dark:text-gray-400">
+            <p className="mt-1 flex-1 text-sm text-muted">
               Search the full list by name, description or tag.
             </p>
             <p className="mt-3 text-sm">
               <Link
                 href="/how-it-works"
-                className="relative z-10 text-blue-600 underline hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
+                className="relative z-10 text-link underline hover:text-link-hover"
               >
                 How DebugPad works
               </Link>
@@ -92,7 +92,7 @@ export default function HomePage() {
           </div>
         </div>
       ) : (
-        <p className="text-sm text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-muted">
           Tools are coming soon. Check back shortly.
         </p>
       )}

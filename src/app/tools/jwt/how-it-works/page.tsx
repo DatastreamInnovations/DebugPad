@@ -34,10 +34,10 @@ export default function JwtHowItWorksPage() {
       ]}
       article={{ path: PATH, headline: HEADLINE, description: DESCRIPTION }}
     >
-      <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+      <h1 className="text-3xl font-bold tracking-tight text-ink">
         How the JWT Inspector Works
       </h1>
-      <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
+      <p className="mt-4 text-lg text-muted">
         A plain-language explanation of JSON Web Tokens, what this tool shows
         you, and why it decodes everything locally in your browser.
       </p>
@@ -53,7 +53,7 @@ export default function JwtHowItWorksPage() {
       <GuideSection title="What this tool does">
         <p>
           The{" "}
-          <Link href="/tools/jwt" className="text-blue-600 underline dark:text-blue-400">
+          <Link href="/tools/jwt" className="text-link underline">
             JWT Inspector
           </Link>{" "}
           takes a JSON Web Token string, splits it into its three parts
@@ -260,7 +260,7 @@ export default function JwtHowItWorksPage() {
         </ul>
         <p>
           Debugging two-factor login in the same flow? The{" "}
-          <Link href="/tools/totp" className="text-blue-600 underline dark:text-blue-400">
+          <Link href="/tools/totp" className="text-link underline">
             TOTP Generator
           </Link>{" "}
           computes one-time passwords from a test secret.
@@ -330,10 +330,10 @@ function ClaimItem({
   return (
     <div>
       <dt>
-        <code className="text-sm font-medium text-gray-900 dark:text-gray-100">{claim}</code>
-        <span className="ml-2 text-sm text-gray-500 dark:text-gray-400">({name})</span>
+        <code className="text-sm font-medium text-ink">{claim}</code>
+        <span className="ml-2 text-sm text-muted">({name})</span>
       </dt>
-      <dd className="mt-0.5 text-gray-600 dark:text-gray-400">{children}</dd>
+      <dd className="mt-0.5 text-muted">{children}</dd>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { highlightJson, type HighlightKind } from "./engine";
 /* Every colour is at least 4.5:1 on the output pane in both themes. */
 const KIND_CLASS: Record<HighlightKind, string | undefined> = {
   key: "text-blue-700 dark:text-blue-300",
-  string: "text-green-700 dark:text-green-300",
+  string: "text-green-800 dark:text-green-300",
   number: "text-amber-800 dark:text-amber-300",
   literal: "text-purple-700 dark:text-purple-300",
   plain: undefined,

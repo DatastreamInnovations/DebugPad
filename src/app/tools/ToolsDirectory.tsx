@@ -43,7 +43,7 @@ export function ToolsDirectory({ tools, categories }: ToolsDirectoryProps) {
         <div className="flex-1">
           <label
             htmlFor="tool-search"
-            className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300"
+            className="mb-1.5 block text-sm font-medium text-label"
           >
             Search tools
           </label>
@@ -58,11 +58,11 @@ export function ToolsDirectory({ tools, categories }: ToolsDirectoryProps) {
         </div>
 
         <fieldset>
-          <legend className="mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-300">
+          <legend className="mb-1.5 text-sm font-medium text-label">
             Category
           </legend>
           <div
-            className="inline-flex flex-wrap rounded-md border border-gray-500 dark:border-gray-500"
+            className="inline-flex flex-wrap rounded-md border border-control"
             role="group"
           >
             <CategoryToggle
@@ -102,7 +102,7 @@ export function ToolsDirectory({ tools, categories }: ToolsDirectoryProps) {
         </div>
       ) : (
         <div className="rounded-lg border border-dashed border-gray-500 px-6 py-12 text-center dark:border-gray-700">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-muted">
             No tools match{" "}
             {query && (
               <>
@@ -122,7 +122,7 @@ export function ToolsDirectory({ tools, categories }: ToolsDirectoryProps) {
                 setQuery("");
                 setActiveCategory(null);
               }}
-              className="mt-3 text-sm font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
+              className="mt-3 text-sm font-medium text-link hover:text-link-hover"
             >
               Clear filters
             </button>
@@ -161,7 +161,7 @@ function ToolCard({ tool }: { tool: ToolMeta }) {
       <h2 className="mt-2 font-semibold text-gray-900 group-hover:text-gray-700 dark:text-gray-100 dark:group-hover:text-gray-300">
         {tool.name}
       </h2>
-      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{tool.description}</p>
+      <p className="mt-1 text-sm text-muted">{tool.description}</p>
     </Link>
   );
 }
@@ -184,7 +184,7 @@ function CategoryToggle({
         "relative border-l border-gray-500 px-3 py-1.5 text-sm font-medium transition-colors first:rounded-l-md first:border-l-0 last:rounded-r-md focus-visible:z-10 dark:border-gray-500",
         active
           ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900 forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
-          : "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700",
+          : "bg-surface text-label hover:bg-sunken dark:bg-sunken dark:hover:bg-gray-700",
       ].join(" ")}
     >
       {children}

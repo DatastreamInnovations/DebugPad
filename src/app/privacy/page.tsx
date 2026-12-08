@@ -9,8 +9,8 @@ export const metadata = buildMetadata("/privacy", {
 });
 
 const LINK_CLASS =
-  "text-blue-600 underline hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300";
-const H2_CLASS = "pt-4 text-lg font-semibold text-gray-900 dark:text-gray-100";
+  "text-link underline hover:text-link-hover";
+const H2_CLASS = "pt-4 text-lg font-semibold text-ink";
 const LIST_CLASS = "list-disc space-y-2 pl-6";
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
@@ -22,14 +22,14 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 }
 
 function Term({ children }: { children: ReactNode }) {
-  return <strong className="text-gray-900 dark:text-gray-100">{children}</strong>;
+  return <strong className="text-ink">{children}</strong>;
 }
 
 export default function PrivacyPage() {
   return (
     <PageContainer>
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Privacy Policy</h1>
-      <div className="mt-6 max-w-none space-y-4 text-gray-600 dark:text-gray-400">
+      <h1 className="text-2xl font-bold text-ink">Privacy Policy</h1>
+      <div className="mt-6 max-w-none space-y-4 text-muted">
         <p>Last updated: 8 December 2026</p>
 
         <h2 className={H2_CLASS}>In short</h2>

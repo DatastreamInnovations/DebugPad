@@ -2,20 +2,20 @@ import { expect, test, type Page } from "@playwright/test";
 
 const axeSource = require.resolve("axe-core/axe.min.js");
 
-/** One page per template, plus every tool. */
+const TOOLS = ["base64", "jwt", "totp", "data-inspector", "json"];
+
+/** Every page of the site. The accessibility statement says so; keep it true. */
 const PAGES = [
   "/",
   "/tools",
-  "/tools/base64",
-  "/tools/jwt",
-  "/tools/totp",
-  "/tools/data-inspector",
-  "/tools/json",
-  "/tools/json/how-it-works",
+  ...TOOLS.map((slug) => `/tools/${slug}`),
+  ...TOOLS.map((slug) => `/tools/${slug}/how-it-works`),
   "/how-it-works",
   "/about",
+  "/accessibility",
   "/contact",
   "/privacy",
+  "/terms",
   "/impressum",
 ];
 

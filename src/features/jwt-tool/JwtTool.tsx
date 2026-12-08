@@ -174,7 +174,7 @@ export function JwtTool() {
           {/* Signature */}
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <h2 className="text-sm font-medium text-gray-700 dark:text-gray-300">Signature</h2>
+              <h2 className="text-sm font-medium text-label">Signature</h2>
             </div>
             <pre
               tabIndex={0}
@@ -184,7 +184,7 @@ export function JwtTool() {
             >
               {result.data.signature}
             </pre>
-            <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
+            <p className="mt-1 text-xs text-muted">
               Signature verification is not implemented.
             </p>
           </div>
@@ -212,7 +212,7 @@ function DecodedPanel({
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between">
-        <h2 className="text-sm font-medium text-gray-700 dark:text-gray-300">{title}</h2>
+        <h2 className="text-sm font-medium text-label">{title}</h2>
         {copyButton}
       </div>
       <pre
@@ -249,15 +249,15 @@ function ClaimsTable({ payload }: { payload: JwtPayload }) {
           const value = payload[key];
           return (
             <tr key={key} className="border-b border-gray-100 dark:border-gray-800">
-              <td className="py-1.5 pr-4 font-mono text-xs text-gray-600 dark:text-gray-400">
+              <td className="py-1.5 pr-4 font-mono text-xs text-muted">
                 {key}
               </td>
-              <td className="py-1.5 pr-4 text-gray-500 dark:text-gray-400">{label}</td>
-              <td className="py-1.5 font-mono text-xs break-all text-gray-900 dark:text-gray-100">
+              <td className="py-1.5 pr-4 text-muted">{label}</td>
+              <td className="py-1.5 font-mono text-xs break-all text-ink">
                 {TIMESTAMP_CLAIMS.has(key) && typeof value === "number" ? (
                   <span>
                     {value}{" "}
-                    <span className="text-gray-600 dark:text-gray-400">
+                    <span className="text-muted">
                       ({formatTimestamp(value)})
                     </span>
                   </span>

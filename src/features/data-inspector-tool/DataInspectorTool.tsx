@@ -466,10 +466,10 @@ export function DataInspectorTool({
           <div>
             {queryResult && (
               <div className="mb-1.5 flex items-center justify-between">
-                <h2 className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <h2 className="text-sm font-medium text-label">
                   Query Results
                   {queryResult.ok && (
-                    <span className="ml-2 text-xs font-normal text-gray-600 dark:text-gray-400">
+                    <span className="ml-2 text-xs font-normal text-muted">
                       ({queryResult.count} {queryResult.count === 1 ? "match" : "matches"})
                     </span>
                   )}
@@ -511,8 +511,8 @@ export function DataInspectorTool({
         </>
       )}
 
-      <details className="text-sm text-gray-600 dark:text-gray-400">
-        <summary className="cursor-pointer font-medium text-gray-700 dark:text-gray-300">
+      <details className="text-sm text-muted">
+        <summary className="cursor-pointer font-medium text-label">
           Keyboard
         </summary>
         <dl className="mt-2 space-y-1">
