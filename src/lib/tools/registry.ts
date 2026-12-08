@@ -6,6 +6,12 @@ export interface ToolMeta {
   tags: string[];
   featured?: boolean;
   status?: "stable" | "beta" | "coming-soon";
+  /** Search-facing <title>, without the site suffix. Falls back to `name`. */
+  seoTitle?: string;
+  /** Search-facing meta description. Falls back to `description`. */
+  seoDescription?: string;
+  /** Page heading on the tool page. Falls back to `name`. */
+  h1?: string;
 }
 
 export const tools: ToolMeta[] = [
@@ -18,6 +24,10 @@ export const tools: ToolMeta[] = [
     tags: ["base64", "encode", "decode", "gzip", "text", "binary"],
     featured: true,
     status: "stable",
+    seoTitle: "Base64 Encode & Decode Online with Gzip",
+    seoDescription:
+      "Encode text to Base64 or decode it back in your browser. Optional gzip compression for compressed payloads, with full UTF-8 support.",
+    h1: "Base64 Encoder & Decoder",
   },
   {
     slug: "jwt",
@@ -28,6 +38,10 @@ export const tools: ToolMeta[] = [
     tags: ["jwt", "token", "authentication", "claims", "decode"],
     featured: true,
     status: "stable",
+    seoTitle: "JWT Decoder & Inspector Online",
+    seoDescription:
+      "Paste a JSON Web Token to decode its header and payload in your browser. See standard claims and expiry as readable dates.",
+    h1: "JWT Decoder & Inspector",
   },
   {
     slug: "totp",
@@ -38,16 +52,23 @@ export const tools: ToolMeta[] = [
     tags: ["totp", "otp", "2fa", "authentication", "token", "hmac"],
     featured: true,
     status: "stable",
+    seoTitle: "TOTP Generator: 2FA Codes from a Secret",
+    seoDescription:
+      "Generate TOTP codes from a Base32 secret or otpauth URI in your browser. Set digits, period, and algorithm, and see the previous and next code.",
   },
   {
     slug: "data-inspector",
     name: "JSON / XML Inspector",
     description:
-      "Format, minify, and validate JSON or XML. Run JSONPath or XPath queries to inspect documents in the browser.",
+      "Run JSONPath or XPath queries against JSON and XML documents. Also formats, minifies, and validates both in the browser.",
     category: "Data",
     tags: ["json", "xml", "format", "minify", "validate", "jsonpath", "xpath", "query"],
     featured: true,
     status: "stable",
+    seoTitle: "JSONPath & XPath Tester for JSON and XML",
+    seoDescription:
+      "Run JSONPath queries on JSON and XPath queries on XML in your browser. Also formats, minifies, and validates both formats.",
+    h1: "JSON / XML Inspector with JSONPath & XPath",
   },
   {
     slug: "json",
@@ -56,8 +77,11 @@ export const tools: ToolMeta[] = [
       "Validate, pretty-print, and minify JSON with friendly error messages. Runs entirely in the browser.",
     category: "Data",
     tags: ["json", "format", "pretty-print", "minify", "validate", "lint"],
-    featured: false,
+    featured: true,
     status: "stable",
+    seoTitle: "JSON Formatter & Validator Online",
+    seoDescription:
+      "Format, validate, and minify JSON in your browser. Syntax errors are reported with a readable message.",
   },
 ];
 
@@ -70,6 +94,11 @@ export function getCategories(): string[] {
 export function getFeaturedTools(): ToolMeta[] {
   const featured = tools.filter((t) => t.featured);
   return featured.length > 0 ? featured : tools;
+}
+
+/** Tools that have a page: everything except "coming-soon" entries. */
+export function getLiveTools(): ToolMeta[] {
+  return tools.filter((t) => t.status !== "coming-soon");
 }
 
 /** Look up a single tool by slug. */

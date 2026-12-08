@@ -3,10 +3,10 @@ import { PageContainer } from "@/components/PageContainer";
 import { getFeaturedTools } from "@/lib/tools/registry";
 import { buildMetadata } from "@/lib/seo";
 
-export const metadata = buildMetadata({
-  title: "Free Client-Side Developer Tools",
+export const metadata = buildMetadata("/", {
+  title: { absolute: "DebugTools — Free Browser-Based Developer Tools" },
   description:
-    "Free, fast, client-side developer tools. No tracking, no data sent to servers.",
+    "Free developer tools that run in your browser: JWT decoder, Base64 encoder with gzip, TOTP generator, JSON formatter, and a JSONPath and XPath tester.",
 });
 
 export default function HomePage() {
@@ -15,10 +15,19 @@ export default function HomePage() {
   return (
     <PageContainer>
       <div className="mb-10">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">DebugTools</h1>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+          Free browser-based developer tools
+        </h1>
         <p className="mt-3 text-lg text-gray-600 dark:text-gray-400">
           Free, fast, client-side developer tools. No tracking, no data sent to
           servers.
+        </p>
+        <p className="mt-3 max-w-3xl text-gray-600 dark:text-gray-400">
+          DebugTools is a small set of utilities for everyday debugging:
+          decode a JWT, encode or decode Base64 with optional gzip, generate
+          TOTP codes from a secret, format and validate JSON, and test
+          JSONPath or XPath queries. Each tool has a guide that explains how
+          it works.
         </p>
       </div>
 
@@ -51,6 +60,30 @@ export default function HomePage() {
               Browse all tools &rarr;
             </Link>
           </div>
+
+          <section className="mt-10">
+            <h2 className="text-sm font-medium text-gray-700 dark:text-gray-300">Guides</h2>
+            <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+              {featured.map((tool) => (
+                <li key={tool.slug}>
+                  <Link
+                    href={`/tools/${tool.slug}/how-it-works`}
+                    className="text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
+                  >
+                    {tool.name}: how it works
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  href="/how-it-works"
+                  className="text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
+                >
+                  How DebugTools works
+                </Link>
+              </li>
+            </ul>
+          </section>
         </>
       ) : (
         <p className="text-sm text-gray-500 dark:text-gray-400">

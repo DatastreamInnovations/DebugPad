@@ -1,15 +1,32 @@
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { JsonLd } from "@/components/JsonLd";
 import { PageContainer } from "@/components/PageContainer";
+import { articleSchema, type Crumb } from "@/lib/structured-data";
 
 /* ------------------------------------------------------------------ */
 /*  Shared layout and primitives for SEO / guide / how-it-works pages  */
 /* ------------------------------------------------------------------ */
 
 /** Full-width article wrapper with max-w-3xl centred content. */
-export function GuideArticle({ children }: { children: React.ReactNode }) {
+export function GuideArticle({
+  children,
+  crumbs,
+  article,
+}: {
+  children: React.ReactNode;
+  /** Breadcrumb trail, ending with this page. */
+  crumbs?: Crumb[];
+  /** If set, emits Article structured data for this page. */
+  article?: { path: string; headline: string; description: string };
+}) {
   return (
     <PageContainer>
-      <article className="mx-auto max-w-3xl">{children}</article>
+      <article className="mx-auto max-w-3xl">
+        {crumbs && <Breadcrumbs crumbs={crumbs} />}
+        {article && <JsonLd data={articleSchema(article)} />}
+        {children}
+      </article>
     </PageContainer>
   );
 }

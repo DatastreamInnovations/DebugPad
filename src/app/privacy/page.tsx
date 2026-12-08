@@ -1,7 +1,7 @@
 import { PageContainer } from "@/components/PageContainer";
 import { buildMetadata } from "@/lib/seo";
 
-export const metadata = buildMetadata({
+export const metadata = buildMetadata("/privacy", {
   title: "Privacy Policy",
   description: "DebugTools privacy policy.",
 });

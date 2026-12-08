@@ -1,7 +1,7 @@
 import { PageContainer } from "@/components/PageContainer";
 import { buildMetadata } from "@/lib/seo";
 
-export const metadata = buildMetadata({
+export const metadata = buildMetadata("/terms", {
   title: "Terms of Use",
   description: "DebugTools terms of use.",
 });

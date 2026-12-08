@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
-import { getRelatedTools } from "@/lib/tools/registry";
+import { getRelatedTools, getToolBySlug } from "@/lib/tools/registry";
 import {
   GuideArticle,
   GuideSection,
@@ -9,10 +9,15 @@ import {
 } from "@/components/guide-page";
 import { RelatedTools } from "@/components/RelatedTools";
 
-export const metadata = buildMetadata({
-  title: "How the JWT Inspector Works",
-  description:
-    "Learn how the DebugTools JWT Inspector decodes JSON Web Tokens locally in your browser, what claims it displays, and why local decoding reduces unnecessary data exposure.",
+const tool = getToolBySlug("jwt")!;
+const PATH = "/tools/jwt/how-it-works";
+const HEADLINE = "How the JWT Inspector Works";
+const DESCRIPTION =
+  "How the DebugTools JWT Inspector decodes JSON Web Tokens in your browser, which claims it displays, and how decoding differs from verifying.";
+
+export const metadata = buildMetadata(PATH, {
+  title: HEADLINE,
+  description: DESCRIPTION,
   openGraph: {
     type: "article",
   },
@@ -20,7 +25,15 @@ export const metadata = buildMetadata({
 
 export default function JwtHowItWorksPage() {
   return (
-    <GuideArticle>
+    <GuideArticle
+      crumbs={[
+        { name: "Home", path: "/" },
+        { name: "Tools", path: "/tools" },
+        { name: tool.name, path: "/tools/jwt" },
+        { name: "How it works", path: PATH },
+      ]}
+      article={{ path: PATH, headline: HEADLINE, description: DESCRIPTION }}
+    >
       <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
         How the JWT Inspector Works
       </h1>
