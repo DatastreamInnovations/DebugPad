@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { encode } from "uqr";
 import {
   DEFAULT_ALGORITHM,
@@ -33,6 +33,7 @@ import {
   TOOL_LEGEND_CLASS,
 } from "@/components/tool-ui";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useNowSeconds } from "@/hooks/useNowSeconds";
 import { analytics } from "@/lib/analytics";
 
 /* ------------------------------------------------------------------ */
@@ -73,45 +74,6 @@ const NARROW_INPUT_CLASS =
   "rounded-md border border-gray-500 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400";
 const READONLY_CLASS =
   "w-full resize-y rounded-md border border-gray-500 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-100";
-
-/* ------------------------------------------------------------------ */
-/*  Clock                                                              */
-/* ------------------------------------------------------------------ */
-
-/*
- * Current Unix time in whole seconds, as an external store. The server
- * snapshot is null, so the statically exported HTML contains no time and
- * hydration cannot mismatch.
- */
-let clockSeconds: number | null = null;
-
-function readClock(): number {
-  return Math.floor(Date.now() / 1000);
-}
-
-function subscribeClock(onChange: () => void): () => void {
-  clockSeconds = readClock();
-  const id = setInterval(() => {
-    const next = readClock();
-    if (next !== clockSeconds) {
-      clockSeconds = next;
-      onChange();
-    }
-  }, 200);
-  return () => {
-    clearInterval(id);
-    // Do not serve an old time to the next mount.
-    clockSeconds = null;
-  };
-}
-
-function useNowSeconds(): number | null {
-  return useSyncExternalStore(
-    subscribeClock,
-    () => clockSeconds,
-    () => null,
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */

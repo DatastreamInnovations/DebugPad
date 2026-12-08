@@ -1,6 +1,8 @@
 export interface ToolMeta {
   slug: string;
   name: string;
+  /** Compact label for tight spaces such as the header tool switcher. */
+  shortName: string;
   description: string;
   category: string;
   tags: string[];
@@ -18,6 +20,7 @@ export const tools: ToolMeta[] = [
   {
     slug: "base64",
     name: "Base64 Encode/Decode",
+    shortName: "Base64",
     description:
       "Encode and decode Base64 strings, with optional gzip compression. Supports UTF-8.",
     category: "Encoding",
@@ -32,6 +35,7 @@ export const tools: ToolMeta[] = [
   {
     slug: "jwt",
     name: "JWT Inspector",
+    shortName: "JWT",
     description:
       "Decode and inspect JSON Web Tokens. View header, payload, and claims with human-readable timestamps.",
     category: "Auth",
@@ -46,6 +50,7 @@ export const tools: ToolMeta[] = [
   {
     slug: "totp",
     name: "TOTP Generator",
+    shortName: "TOTP",
     description:
       "Generate time-based one-time passwords from a secret. Configure digits, period, and algorithm, and check adjacent time windows.",
     category: "Auth",
@@ -59,6 +64,7 @@ export const tools: ToolMeta[] = [
   {
     slug: "data-inspector",
     name: "JSON / XML Inspector",
+    shortName: "Inspector",
     description:
       "Run JSONPath or XPath queries against JSON and XML documents. Also formats, minifies, and validates both in the browser.",
     category: "Data",
@@ -73,6 +79,7 @@ export const tools: ToolMeta[] = [
   {
     slug: "json",
     name: "JSON Formatter & Validator",
+    shortName: "JSON",
     description:
       "Validate, pretty-print, and minify JSON with friendly error messages. Runs entirely in the browser.",
     category: "Data",

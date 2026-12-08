@@ -47,14 +47,34 @@ export function GuideSection({
   );
 }
 
-/** FAQ item: bold question, body text answer. */
+/**
+ * FAQ item: bold question, body text answer.
+ *
+ * `collapsible` renders a native <details>, used below the tools so the
+ * questions can be scanned without pushing the page down. The answer stays
+ * in the HTML either way, so it remains readable by search engines and
+ * findable with in-page search.
+ */
 export function GuideFAQ({
   question,
   children,
+  collapsible = false,
 }: {
   question: string;
   children: React.ReactNode;
+  collapsible?: boolean;
 }) {
+  if (collapsible) {
+    return (
+      <details className="group border-b border-gray-100 pb-3 dark:border-gray-800">
+        <summary className="cursor-pointer rounded-sm py-1 marker:text-gray-500">
+          <h3 className="inline font-medium text-gray-900 dark:text-gray-100">{question}</h3>
+        </summary>
+        <p className="mt-1 text-gray-600 dark:text-gray-400">{children}</p>
+      </details>
+    );
+  }
+
   return (
     <div className="border-b border-gray-100 pb-4 dark:border-gray-800">
       <h3 className="font-medium text-gray-900 dark:text-gray-100">{question}</h3>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   parseJwt,
+  formatDuration,
   formatTimestamp,
   isExpired,
   generateSampleToken,
@@ -11,7 +12,9 @@ import {
 } from "./lib";
 import type { JwtPayload } from "./types";
 import { CopyButton, ToolBtn, ToolNotice, ToolStatus, ToolTextarea } from "@/components/tool-ui";
+import { announce } from "@/components/LiveAnnouncer";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useNowSeconds } from "@/hooks/useNowSeconds";
 import { analytics } from "@/lib/analytics";
 
 const KNOWN_CLAIMS: Record<string, string> = {
@@ -41,8 +44,28 @@ export function JwtTool() {
   const settledError =
     result && !result.ok && debouncedInput === input ? result.error : null;
 
+  // Ticks once a second so the expiry notice counts down while the page is open.
+  const now = useNowSeconds();
+  const exp = result?.ok ? result.data.payload.exp : undefined;
   const expired =
-    result?.ok ? isExpired(result.data.payload.exp) : null;
+    typeof exp !== "number" ? null : now !== null ? now > exp : isExpired(exp);
+  const expiryDistance =
+    typeof exp === "number" && now !== null
+      ? expired
+        ? `expired ${formatDuration(now - exp)} ago`
+        : `expires in ${formatDuration(exp - now)}`
+      : null;
+
+  // The countdown text changes every second and is deliberately not a live
+  // region. Only the moment a token that was valid runs out is announced.
+  const lastSeen = useRef<{ input: string; expired: boolean | null }>({ input: "", expired: null });
+  useEffect(() => {
+    const previous = lastSeen.current;
+    if (previous.input === input && previous.expired === false && expired === true) {
+      announce("This token has just expired");
+    }
+    lastSeen.current = { input, expired };
+  }, [input, expired]);
 
   // Indent the decoded text itself. Parsing and re-serialising would alter
   // integers above 2^53, so display and Copy both use these strings.
@@ -101,6 +124,7 @@ export function JwtTool() {
           {expired !== null && (
             <ToolNotice variant={expired ? "warning" : "success"}>
               {expired ? "\u26A0 This token is expired" : "\u2713 This token has not expired"}
+              {expiryDistance && <span>: {expiryDistance}</span>}
               {typeof result.data.payload.exp === "number" && (
                 <span className="ml-1 text-xs">
                   (exp: {formatTimestamp(result.data.payload.exp)})

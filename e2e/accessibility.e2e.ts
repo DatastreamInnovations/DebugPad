@@ -184,3 +184,36 @@ test("the JSON Formatter and the Inspector keep their own pages", async ({ page 
   await expect(page.getByLabel("JSONPath Expression")).toBeVisible();
   await expect(page.getByRole("group", { name: "Mode" })).toBeVisible();
 });
+
+test("the header switches between tools and marks the current one", async ({ page }) => {
+  await page.goto("/tools/json");
+  const switcher = page.getByRole("navigation", { name: "Tool switcher" });
+  await expect(switcher.getByRole("link", { name: "JSON", exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await switcher.getByRole("link", { name: "JWT" }).click();
+  await expect(page).toHaveURL(/\/tools\/jwt$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("JWT");
+});
+
+test("FAQ answers are collapsed, open from the keyboard and stay in the page source", async ({ page }) => {
+  await page.goto("/tools/json");
+  const question = page.locator("details", { hasText: "Why is my JSON invalid?" });
+  const answer = question.locator("p");
+  await expect(answer).toBeHidden();
+  // Present in the DOM while collapsed, so it stays indexable and searchable.
+  await expect(answer).toHaveText(/trailing comma/);
+
+  await question.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(answer).toBeVisible();
+});
+
+test("tool pages still emit breadcrumb and FAQ structured data", async ({ page }) => {
+  await page.goto("/tools/json");
+  const types = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((nodes) => nodes.map((n) => JSON.parse(n.textContent ?? "{}")["@type"]));
+  expect(types).toEqual(expect.arrayContaining(["BreadcrumbList", "FAQPage"]));
+});

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { getLiveTools } from "@/lib/tools/registry";
 
 const NAV_LINKS = [
   { href: "/tools", label: "Tools" },
@@ -39,6 +40,29 @@ export function SiteHeader() {
           <ThemeToggle />
         </nav>
       </div>
+      {/* One-click switch between tools from any page. Plain links: no
+          script, no focus trap. Scrolls sideways on narrow screens. */}
+      <nav
+        aria-label="Tool switcher"
+        className="border-t border-gray-200 dark:border-gray-800"
+      >
+        <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-2 py-1 text-sm text-gray-600 dark:text-gray-400">
+          {getLiveTools().map((tool) => {
+            const href = `/tools/${tool.slug}`;
+            return (
+              <li key={tool.slug}>
+                <Link
+                  href={href}
+                  aria-current={pathname === href ? "page" : undefined}
+                  className="block whitespace-nowrap rounded-md px-2 py-1.5 -outline-offset-2 hover:bg-gray-100 hover:text-gray-900 aria-[current=page]:bg-gray-100 aria-[current=page]:font-medium aria-[current=page]:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-gray-100 dark:aria-[current=page]:bg-gray-800 dark:aria-[current=page]:text-gray-100"
+                >
+                  {tool.shortName}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </header>
   );
 }

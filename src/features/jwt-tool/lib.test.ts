@@ -7,6 +7,7 @@ import {
   isExpired,
   generateSampleToken,
   reindentJson,
+  formatDuration,
 } from "./lib";
 
 /* ------------------------------------------------------------------ */
@@ -298,5 +299,23 @@ describe("reindentJson", () => {
     expect(reindentJson('{ "a" : { } , "b" : [\n] }')).toBe(
       '{\n  "a": {},\n  "b": []\n}',
     );
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/*  formatDuration                                                    */
+/* ------------------------------------------------------------------ */
+
+describe("formatDuration", () => {
+  it("uses the two largest units", () => {
+    expect(formatDuration(12)).toBe("12s");
+    expect(formatDuration(252)).toBe("4m 12s");
+    expect(formatDuration(3 * 3600 + 12 * 60 + 5)).toBe("3h 12m");
+    expect(formatDuration(2 * 86400 + 3 * 3600 + 59)).toBe("2d 3h");
+  });
+
+  it("clamps negative and fractional input", () => {
+    expect(formatDuration(-5)).toBe("0s");
+    expect(formatDuration(59.9)).toBe("59s");
   });
 });

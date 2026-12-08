@@ -32,59 +32,62 @@ export default function HomePage() {
       </div>
 
       {featured.length > 0 ? (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((tool) => (
-              <Link
-                key={tool.slug}
-                href={`/tools/${tool.slug}`}
-                className="rounded-lg border border-gray-200 bg-white p-5 transition-colors hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-gray-600 dark:hover:bg-gray-800"
-              >
-                <p className="text-xs font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">
-                  {tool.category}
-                </p>
-                <h2 className="mt-1 font-semibold text-gray-900 dark:text-gray-100">
-                  {tool.name}
-                </h2>
-                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                  {tool.description}
-                </p>
-              </Link>
-            ))}
-          </div>
-          <div className="mt-8 text-center">
-            <Link
-              href="/tools"
-              className="text-sm font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {featured.map((tool) => (
+            // The title link covers the whole card (after:inset-0). The guide
+            // link sits above it (relative z-10), so both stay clickable
+            // without nesting one link inside another.
+            <div
+              key={tool.slug}
+              className="relative flex flex-col rounded-lg border border-gray-200 bg-white p-5 transition-colors hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-gray-600 dark:hover:bg-gray-800"
             >
-              Browse all tools &rarr;
-            </Link>
-          </div>
-
-          <section className="mt-10">
-            <h2 className="text-sm font-medium text-gray-700 dark:text-gray-300">Guides</h2>
-            <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-              {featured.map((tool) => (
-                <li key={tool.slug}>
-                  <Link
-                    href={`/tools/${tool.slug}/how-it-works`}
-                    className="text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
-                  >
-                    {tool.name}: how it works
-                  </Link>
-                </li>
-              ))}
-              <li>
+              <p className="text-xs font-medium uppercase tracking-wide text-gray-600 dark:text-gray-400">
+                {tool.category}
+              </p>
+              <h2 className="mt-1 font-semibold text-gray-900 dark:text-gray-100">
                 <Link
-                  href="/how-it-works"
-                  className="text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
+                  href={`/tools/${tool.slug}`}
+                  className="rounded-lg after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-blue-600 dark:focus-visible:after:outline-blue-400"
                 >
-                  How DebugPad works
+                  {tool.name}
                 </Link>
-              </li>
-            </ul>
-          </section>
-        </>
+              </h2>
+              <p className="mt-1 flex-1 text-sm text-gray-600 dark:text-gray-400">
+                {tool.description}
+              </p>
+              <p className="mt-3 text-sm">
+                <Link
+                  href={`/tools/${tool.slug}/how-it-works`}
+                  aria-label={`${tool.name}: how it works`}
+                  className="relative z-10 text-blue-600 underline hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
+                >
+                  How it works
+                </Link>
+              </p>
+            </div>
+          ))}
+          <div className="relative flex flex-col rounded-lg border border-dashed border-gray-300 p-5 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-900">
+            <h2 className="font-semibold text-gray-900 dark:text-gray-100">
+              <Link
+                href="/tools"
+                className="rounded-lg after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-blue-600 dark:focus-visible:after:outline-blue-400"
+              >
+                All tools
+              </Link>
+            </h2>
+            <p className="mt-1 flex-1 text-sm text-gray-600 dark:text-gray-400">
+              Search the full list by name, description or tag.
+            </p>
+            <p className="mt-3 text-sm">
+              <Link
+                href="/how-it-works"
+                className="relative z-10 text-blue-600 underline hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
+              >
+                How DebugPad works
+              </Link>
+            </p>
+          </div>
+        </div>
       ) : (
         <p className="text-sm text-gray-500 dark:text-gray-400">
           Tools are coming soon. Check back shortly.

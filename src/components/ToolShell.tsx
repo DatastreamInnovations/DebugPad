@@ -70,7 +70,7 @@ export function ToolShell({
             <>
               <GuideSection title="Frequently asked questions">
                 {faq.map((item) => (
-                  <GuideFAQ key={item.question} question={item.question}>
+                  <GuideFAQ key={item.question} question={item.question} collapsible>
                     {item.answer}
                   </GuideFAQ>
                 ))}
