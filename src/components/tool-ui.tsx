@@ -8,15 +8,28 @@ import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 /*  Shared UI primitives for interactive tool components               */
 /* ------------------------------------------------------------------ */
 
+const BTN_BASE =
+  "min-h-9 rounded-md border px-3 py-1 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:min-h-10";
+const BTN_VARIANTS = {
+  default:
+    "border-gray-500 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700",
+  // The one main action of a tool. Filled, so it reads as the default choice.
+  primary:
+    "border-gray-900 bg-gray-900 text-white hover:bg-gray-700 dark:border-white dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200",
+};
+
 /** Small action button used for Copy, Clear, Sample, etc. */
-export function ToolBtn(
-  props: React.ButtonHTMLAttributes<HTMLButtonElement>,
-) {
+export function ToolBtn({
+  variant = "default",
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: keyof typeof BTN_VARIANTS;
+}) {
   return (
     <button
       type="button"
       {...props}
-      className="rounded-md border border-gray-500 bg-white min-h-9 px-3 py-1 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:min-h-10 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+      className={`${BTN_BASE} ${BTN_VARIANTS[variant]}`}
     />
   );
 }
@@ -273,5 +286,37 @@ export function SegmentedControl<T extends string>({
         ))}
       </div>
     </fieldset>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Workspace layout                                                   */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Layout for tools that turn one text into another: a status line, a
+ * toolbar, then input and output side by side (stacked below `lg`).
+ * DOM order equals visual order, so keyboard and reading order match.
+ */
+export function ToolWorkspace({
+  status,
+  toolbar,
+  input,
+  output,
+}: {
+  status: React.ReactNode;
+  toolbar?: React.ReactNode;
+  input: React.ReactNode;
+  output: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-3">
+      {status}
+      {toolbar && <div className="flex flex-wrap items-center gap-2">{toolbar}</div>}
+      <div className="grid gap-4 lg:grid-cols-2">
+        {input}
+        {output}
+      </div>
+    </div>
   );
 }

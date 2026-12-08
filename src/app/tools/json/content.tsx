@@ -46,12 +46,15 @@ export function JsonContent() {
         <ol className="list-decimal space-y-1 pl-6">
           <li>Paste the JSON into the input field.</li>
           <li>
-            Select Format, Minify or Validate. Format and Minify also validate
-            first.
+            The JSON is checked and formatted as soon as you paste it, or
+            shortly after you stop typing. Select Minify for the compact
+            form, or Format to switch back.
           </li>
           <li>
             Read the status line. On success the result appears in Output. On
-            failure the status line shows what the parser rejected.
+            failure it shows what the parser rejected, and Go to error moves
+            the cursor there. The last valid output stays visible, marked as
+            such, until the input is valid again.
           </li>
         </ol>
       </GuideSection>

@@ -5,6 +5,7 @@ import {
   formatJson,
   minifyJson,
   friendlyJsonError,
+  jsonErrorOffset,
 } from "./lib";
 
 /* ------------------------------------------------------------------ */
@@ -262,5 +263,45 @@ describe("friendlyJsonError", () => {
 
   it("returns a generic message for other errors", () => {
     expect(friendlyJsonError(new Error("boom"))).toBe("Invalid JSON");
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/*  jsonErrorOffset                                                    */
+/* ------------------------------------------------------------------ */
+
+describe("jsonErrorOffset", () => {
+  it("converts line and column to an offset", () => {
+    const input = '{\n  "a": 1,\n  b: 2\n}';
+    const offset = jsonErrorOffset(input, "Invalid JSON at line 3, column 3: x");
+    expect(offset).toBe(input.indexOf("b: 2"));
+  });
+
+  it("uses a bare position", () => {
+    expect(jsonErrorOffset('{"a":1,}', "Invalid JSON at position 7: x")).toBe(7);
+  });
+
+  it("accounts for leading whitespace removed before parsing", () => {
+    const input = '  \n{"a":1,}';
+    expect(jsonErrorOffset(input, "Invalid JSON at position 7: x")).toBe(10);
+  });
+
+  it("points at the real fault for an engine-reported error", () => {
+    const input = '{"name":"Ada",}';
+    const result = validateJson(input);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    const offset = jsonErrorOffset(input, result.error);
+    expect(offset).not.toBeNull();
+    expect(input[offset as number]).toBe("}");
+  });
+
+  it("returns null without a location or beyond the last line", () => {
+    expect(jsonErrorOffset("{", "Invalid JSON: unexpected EOF")).toBeNull();
+    expect(jsonErrorOffset("{", "Invalid JSON at line 5, column 1: x")).toBeNull();
+  });
+
+  it("never points past the end of the input", () => {
+    expect(jsonErrorOffset("{", "Invalid JSON at position 99: x")).toBe(1);
   });
 });

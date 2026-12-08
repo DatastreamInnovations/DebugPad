@@ -14,6 +14,7 @@ import {
   ToolBtn,
   ToolStatus,
   ToolTextarea,
+  ToolWorkspace,
 } from "@/components/tool-ui";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { analytics } from "@/lib/analytics";
@@ -94,72 +95,75 @@ export function Base64Tool() {
         />
       </div>
 
-      {/* Input */}
-      <ToolTextarea
-        id="b64-input"
-        label="Input"
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        placeholder={
-          direction === "encode"
-            ? "Enter text to encode\u2026"
-            : "Paste encoded text to decode\u2026"
+      <ToolWorkspace
+        status={
+          <ToolStatus id={STATUS_ID} variant={settledError ? "error" : "info"}>
+            {settledError ?? "The output updates as you type."}
+          </ToolStatus>
         }
-        rows={6}
-        invalid={settledError !== null}
-        describedBy={STATUS_ID}
-        actions={
+        toolbar={
           <>
-            <CopyButton
-              label="Copy input"
-              getText={() => input}
-              onClick={() => analytics.track("base64_copy", { section: "input" })}
-              disabled={!input}
-            />
-            <ToolBtn onClick={() => setInput("")} disabled={!input}>
-              Clear
+            <ToolBtn onClick={() => { analytics.track("base64_sample"); setInput(getSample(mode, direction)); }}>
+              Sample
+            </ToolBtn>
+            <ToolBtn
+              onClick={handleSwap}
+              disabled={!result.ok || !result.data}
+              aria-label="Swap input and output"
+            >
+              Swap &#x2195;
             </ToolBtn>
           </>
         }
+        input={
+          <ToolTextarea
+            id="b64-input"
+            label="Input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={
+              direction === "encode"
+                ? "Enter text to encode\u2026"
+                : "Paste encoded text to decode\u2026"
+            }
+            rows={10}
+            invalid={settledError !== null}
+            describedBy={STATUS_ID}
+            actions={
+              <>
+                <CopyButton
+                  label="Copy input"
+                  getText={() => input}
+                  onClick={() => analytics.track("base64_copy", { section: "input" })}
+                  disabled={!input}
+                />
+                <ToolBtn onClick={() => setInput("")} disabled={!input}>
+                  Clear
+                </ToolBtn>
+              </>
+            }
+          />
+        }
+        output={
+          // Always mounted, so the layout does not jump when a result appears.
+          <ToolTextarea
+            id="b64-output"
+            label="Output"
+            value={output}
+            readOnly
+            rows={10}
+            placeholder="The result appears here."
+            actions={
+              <CopyButton
+                label="Copy output"
+                getText={() => output}
+                onClick={() => analytics.track("base64_copy", { section: "output" })}
+                disabled={!output}
+              />
+            }
+          />
+        }
       />
-
-      {/* Middle actions */}
-      <div className="flex gap-2">
-        <ToolBtn onClick={() => { analytics.track("base64_sample"); setInput(getSample(mode, direction)); }}>
-          Sample
-        </ToolBtn>
-        <ToolBtn
-          onClick={handleSwap}
-          disabled={!result.ok || !result.data}
-          aria-label="Swap input and output"
-        >
-          Swap &#x2195;
-        </ToolBtn>
-      </div>
-
-      {/* Output */}
-      {output && (
-        <ToolTextarea
-          id="b64-output"
-          label="Output"
-          value={output}
-          readOnly
-          rows={6}
-          actions={
-            <CopyButton
-              label="Copy output"
-              getText={() => output}
-              onClick={() => analytics.track("base64_copy", { section: "output" })}
-              disabled={!output}
-            />
-          }
-        />
-      )}
-
-      {/* Error */}
-      <ToolStatus id={STATUS_ID} variant="error">
-        {settledError}
-      </ToolStatus>
     </div>
   );
 }

@@ -43,6 +43,37 @@ export function minifyJson(input: string): JsonResult {
   return { ok: true, data: JSON.stringify(result.value) };
 }
 
+/**
+ * Character offset in `input` of the location named in a message produced
+ * by `friendlyJsonError`, or null when the message carries no location.
+ * Used to move the caret to the fault.
+ *
+ * The parse functions trim the input first, so engine positions count from
+ * the first non-whitespace character; the leading whitespace is added back.
+ */
+export function jsonErrorOffset(input: string, error: string): number | null {
+  const lead = input.length - input.trimStart().length;
+  const text = input.slice(lead);
+
+  const lineCol = error.match(/at line (\d+), column (\d+)/);
+  if (lineCol) {
+    const line = Number(lineCol[1]);
+    const column = Number(lineCol[2]);
+    let lineStart = 0;
+    for (let current = 1; current < line; current++) {
+      const next = text.indexOf("\n", lineStart);
+      if (next === -1) return null;
+      lineStart = next + 1;
+    }
+    return Math.min(lead + lineStart + column - 1, input.length);
+  }
+
+  const position = error.match(/at position (\d+)/);
+  if (position) return Math.min(lead + Number(position[1]), input.length);
+
+  return null;
+}
+
 /* ------------------------------------------------------------------ */
 /*  Internal helpers                                                   */
 /* ------------------------------------------------------------------ */

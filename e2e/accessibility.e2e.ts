@@ -129,18 +129,58 @@ test.describe("forced colours", () => {
   });
 });
 
-test("a JSON error is tied to the input and the status region persists", async ({ page }) => {
+test("JSON is checked on paste, and an error keeps the last valid output", async ({ page }) => {
   await page.goto("/tools/json");
   const status = page.locator("#json-status");
-  await expect(status).toHaveAttribute("role", "status");
-  await expect(status).toBeEmpty();
-
   const input = page.getByLabel("JSON Input");
-  await input.fill('{"a":1,}');
-  await page.getByRole("button", { name: "Validate" }).click();
+  await expect(status).toHaveAttribute("role", "status");
+  await expect(input).toHaveAttribute("aria-describedby", "json-status");
 
+  // No button press: typing settles, then the result appears.
+  await input.fill('{"a":1,"big":12345678901234567890}');
+  await expect(status).toContainText("Valid JSON");
+  const output = page.getByLabel("Output", { exact: true });
+  await expect(output).toHaveValue(/"a": 1/);
+
+  // Break the input: the status names the fault, the old output stays, marked stale.
+  await input.fill('{"a":1,}');
   await expect(status).toContainText("Invalid JSON");
   await expect(input).toHaveAttribute("aria-invalid", "true");
-  await expect(input).toHaveAttribute("aria-describedby", "json-status");
+  await expect(page.getByLabel("Output (last valid result)")).toHaveValue(/"a": 1/);
+  await expect(page.getByRole("button", { name: "Copy output" })).toBeDisabled();
   await expect(page.locator('main [role="alert"]')).toHaveCount(0);
+
+  // "Go to error" puts the caret on the offending character.
+  await page.getByRole("button", { name: "Go to error" }).click();
+  await expect(input).toBeFocused();
+  const selected = await input.evaluate((el: HTMLTextAreaElement) =>
+    el.value.slice(el.selectionStart, el.selectionEnd),
+  );
+  expect(selected).toBe("}");
+});
+
+test("Ctrl+Enter formats, and an empty input gets an answer instead of a dead button", async ({ page }) => {
+  await page.goto("/tools/json");
+  const status = page.locator("#json-status");
+  const input = page.getByLabel("JSON Input");
+
+  await page.getByRole("button", { name: "Format" }).click();
+  await expect(status).toContainText("Paste JSON first");
+  await expect(input).toBeFocused();
+
+  await input.fill('{"b":[1,2]}');
+  await input.press("Control+Enter");
+  await expect(status).toContainText("formatted");
+  await expect(page.getByLabel("Output", { exact: true })).toHaveValue('{\n  "b": [\n    1,\n    2\n  ]\n}');
+});
+
+test("the JSON Formatter and the Inspector keep their own pages", async ({ page }) => {
+  await page.goto("/tools/json");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("JSON Formatter & Validator");
+  await expect(page.getByLabel(/Expression/)).toHaveCount(0);
+
+  await page.goto("/tools/data-inspector");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Inspector");
+  await expect(page.getByLabel("JSONPath Expression")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Mode" })).toBeVisible();
 });
