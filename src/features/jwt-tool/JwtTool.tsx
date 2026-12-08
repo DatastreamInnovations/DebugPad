@@ -1,17 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   parseJwt,
+  formatDuration,
   formatTimestamp,
   isExpired,
   generateSampleToken,
   type ParseResult,
 } from "./lib";
 import type { JwtPayload } from "./types";
-import { ToolBtn, ToolNotice } from "@/components/tool-ui";
-import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
+import { formatLossless } from "@/features/json-tool/engine";
+import { CopyButton, ToolBtn, ToolNotice, ToolStatus, ToolTextarea } from "@/components/tool-ui";
+import { announce } from "@/components/LiveAnnouncer";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useHandoff } from "@/hooks/useHandoff";
+import { useNowSeconds } from "@/hooks/useNowSeconds";
 import { analytics } from "@/lib/analytics";
+
+/** Indent decoded JSON; fall back to the raw text if it cannot be laid out. */
+function indent(json: string): string {
+  const result = formatLossless(json);
+  return result.ok ? result.data : json;
+}
 
 const KNOWN_CLAIMS: Record<string, string> = {
   iss: "Issuer",
@@ -25,16 +36,51 @@ const KNOWN_CLAIMS: Record<string, string> = {
 
 const TIMESTAMP_CLAIMS = new Set(["exp", "nbf", "iat"]);
 
+const STATUS_ID = "jwt-status";
+
 export function JwtTool() {
   const [input, setInput] = useState("");
-  const [copiedKey, copy] = useCopyToClipboard();
+  const debouncedInput = useDebouncedValue(input, 500);
+
+  // A token pasted on the home page arrives here already filled in.
+  useHandoff("jwt", (handoff) => setInput(handoff.text));
 
   const result: ParseResult | null = input.trim()
     ? parseJwt(input)
     : null;
 
+  // The token is parsed on every keystroke. Hold the error back until the
+  // input has settled, so it neither flickers nor is announced while typing.
+  const settledError =
+    result && !result.ok && debouncedInput === input ? result.error : null;
+
+  // Ticks once a second so the expiry notice counts down while the page is open.
+  const now = useNowSeconds();
+  const exp = result?.ok ? result.data.payload.exp : undefined;
   const expired =
-    result?.ok ? isExpired(result.data.payload.exp) : null;
+    typeof exp !== "number" ? null : now !== null ? now > exp : isExpired(exp);
+  const expiryDistance =
+    typeof exp === "number" && now !== null
+      ? expired
+        ? `expired ${formatDuration(now - exp)} ago`
+        : `expires in ${formatDuration(exp - now)}`
+      : null;
+
+  // The countdown text changes every second and is deliberately not a live
+  // region. Only the moment a token that was valid runs out is announced.
+  const lastSeen = useRef<{ input: string; expired: boolean | null }>({ input: "", expired: null });
+  useEffect(() => {
+    const previous = lastSeen.current;
+    if (previous.input === input && previous.expired === false && expired === true) {
+      announce("This token has just expired");
+    }
+    lastSeen.current = { input, expired };
+  }, [input, expired]);
+
+  // Indent the decoded text itself. Parsing and re-serialising would alter
+  // integers above 2^53, so display and Copy both use these strings.
+  const headerText = result?.ok ? indent(result.data.rawHeader) : "";
+  const payloadText = result?.ok ? indent(result.data.rawPayload) : "";
 
   return (
     <div className="space-y-6">
@@ -46,33 +92,28 @@ export function JwtTool() {
 
       {/* Token input */}
       <div>
-        <div className="mb-1.5 flex items-center justify-between">
-          <label
-            htmlFor="jwt-input"
-            className="text-sm font-medium text-gray-700 dark:text-gray-300"
-          >
-            JWT Token
-          </label>
-          <div className="flex gap-2">
-            <ToolBtn
-              onClick={() => { analytics.track("jwt_copy", { section: "input" }); copy(input, "token"); }}
-              disabled={!input}
-            >
-              {copiedKey === "token" ? "Copied!" : "Copy"}
-            </ToolBtn>
-            <ToolBtn onClick={() => setInput("")} disabled={!input}>
-              Clear
-            </ToolBtn>
-          </div>
-        </div>
-        <textarea
+        <ToolTextarea
           id="jwt-input"
+          label="JWT Token"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Paste a JWT token here\u2026"
+          placeholder="Paste a JWT token here…"
           rows={4}
-          spellCheck={false}
-          className="w-full resize-y rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-600 dark:focus:border-blue-400 dark:focus:ring-blue-400"
+          invalid={settledError !== null}
+          describedBy={STATUS_ID}
+          actions={
+            <>
+              <CopyButton
+                label="Copy token"
+                getText={() => input}
+                onClick={() => analytics.track("jwt_copy", { section: "input" })}
+                disabled={!input}
+              />
+              <ToolBtn onClick={() => setInput("")} disabled={!input}>
+                Clear
+              </ToolBtn>
+            </>
+          }
         />
         <div className="mt-2 flex gap-2">
           <ToolBtn onClick={() => { analytics.track("jwt_sample"); setInput(generateSampleToken()); }}>
@@ -82,19 +123,20 @@ export function JwtTool() {
       </div>
 
       {/* Error */}
-      {result && !result.ok && (
-        <ToolNotice variant="error">{result.error}</ToolNotice>
-      )}
+      <ToolStatus id={STATUS_ID} variant="error">
+        {settledError}
+      </ToolStatus>
 
       {/* Decoded panels */}
       {result?.ok && (
         <div className="space-y-6">
           {/* Expiration status */}
           {expired !== null && (
-            <ToolNotice variant={expired ? "error" : "success"}>
+            <ToolNotice variant={expired ? "warning" : "success"}>
               {expired ? "\u26A0 This token is expired" : "\u2713 This token has not expired"}
+              {expiryDistance && <span>: {expiryDistance}</span>}
               {typeof result.data.payload.exp === "number" && (
-                <span className="ml-1 text-xs opacity-75">
+                <span className="ml-1 text-xs">
                   (exp: {formatTimestamp(result.data.payload.exp)})
                 </span>
               )}
@@ -104,23 +146,27 @@ export function JwtTool() {
           {/* Header */}
           <DecodedPanel
             title="Header"
-            json={result.data.rawHeader}
-            onCopy={() => {
-              analytics.track("jwt_copy", { section: "header" });
-              copy(JSON.stringify(result.data.header, null, 2), "header");
-            }}
-            copyLabel={copiedKey === "header" ? "Copied!" : "Copy"}
+            json={headerText}
+            copyButton={
+              <CopyButton
+                label="Copy header"
+                getText={() => headerText}
+                onClick={() => analytics.track("jwt_copy", { section: "header" })}
+              />
+            }
           />
 
           {/* Payload */}
           <DecodedPanel
             title="Payload"
-            json={result.data.rawPayload}
-            onCopy={() => {
-              analytics.track("jwt_copy", { section: "payload" });
-              copy(JSON.stringify(result.data.payload, null, 2), "payload");
-            }}
-            copyLabel={copiedKey === "payload" ? "Copied!" : "Copy"}
+            json={payloadText}
+            copyButton={
+              <CopyButton
+                label="Copy payload"
+                getText={() => payloadText}
+                onClick={() => analytics.track("jwt_copy", { section: "payload" })}
+              />
+            }
           >
             <ClaimsTable payload={result.data.payload} />
           </DecodedPanel>
@@ -128,12 +174,17 @@ export function JwtTool() {
           {/* Signature */}
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <h3 className="text-sm font-medium text-gray-700">Signature</h3>
+              <h2 className="text-sm font-medium text-label">Signature</h2>
             </div>
-            <pre className="overflow-x-auto rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
+            <pre
+              tabIndex={0}
+              role="group"
+              aria-label="Signature"
+              className="overflow-x-auto rounded-md border border-gray-500 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-100"
+            >
               {result.data.signature}
             </pre>
-            <p className="mt-1 text-xs text-gray-400 dark:text-gray-600">
+            <p className="mt-1 text-xs text-muted">
               Signature verification is not implemented.
             </p>
           </div>
@@ -150,31 +201,27 @@ export function JwtTool() {
 function DecodedPanel({
   title,
   json,
-  onCopy,
-  copyLabel,
+  copyButton,
   children,
 }: {
   title: string;
   json: string;
-  onCopy: () => void;
-  copyLabel: string;
+  copyButton: React.ReactNode;
   children?: React.ReactNode;
 }) {
-  let formatted: string;
-  try {
-    formatted = JSON.stringify(JSON.parse(json), null, 2);
-  } catch {
-    formatted = json;
-  }
-
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between">
-        <h3 className="text-sm font-medium text-gray-700">{title}</h3>
-        <ToolBtn onClick={onCopy}>{copyLabel}</ToolBtn>
+        <h2 className="text-sm font-medium text-label">{title}</h2>
+        {copyButton}
       </div>
-      <pre className="overflow-x-auto rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900">
-        {formatted}
+      <pre
+        tabIndex={0}
+        role="group"
+        aria-label={`${title} JSON`}
+        className="overflow-x-auto rounded-md border border-gray-500 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-100"
+      >
+        {json}
       </pre>
       {children}
     </div>
@@ -202,15 +249,15 @@ function ClaimsTable({ payload }: { payload: JwtPayload }) {
           const value = payload[key];
           return (
             <tr key={key} className="border-b border-gray-100 dark:border-gray-800">
-              <td className="py-1.5 pr-4 font-mono text-xs text-gray-600 dark:text-gray-400">
+              <td className="py-1.5 pr-4 font-mono text-xs text-muted">
                 {key}
               </td>
-              <td className="py-1.5 pr-4 text-gray-500 dark:text-gray-400">{label}</td>
-              <td className="py-1.5 font-mono text-xs text-gray-900 dark:text-gray-100">
+              <td className="py-1.5 pr-4 text-muted">{label}</td>
+              <td className="py-1.5 font-mono text-xs break-all text-ink">
                 {TIMESTAMP_CLAIMS.has(key) && typeof value === "number" ? (
                   <span>
                     {value}{" "}
-                    <span className="text-gray-400 dark:text-gray-600">
+                    <span className="text-muted">
                       ({formatTimestamp(value)})
                     </span>
                   </span>

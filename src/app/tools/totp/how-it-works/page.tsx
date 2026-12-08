@@ -34,10 +34,10 @@ export default function TotpHowItWorksPage() {
       ]}
       article={{ path: PATH, headline: HEADLINE, description: DESCRIPTION }}
     >
-      <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+      <h1 className="text-3xl font-bold tracking-tight text-ink">
         How the TOTP Generator Works
       </h1>
-      <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
+      <p className="mt-4 text-lg text-muted">
         A plain-language explanation of time-based one-time passwords, how a
         code is computed from a secret, and what each setting changes.
       </p>
@@ -53,7 +53,7 @@ export default function TotpHowItWorksPage() {
       <GuideSection title="What this tool does">
         <p>
           The{" "}
-          <Link href="/tools/totp" className="text-blue-600 underline dark:text-blue-400">
+          <Link href="/tools/totp" className="text-link underline">
             TOTP Generator
           </Link>{" "}
           takes a shared secret and shows the one-time password that an
@@ -163,7 +163,7 @@ export default function TotpHowItWorksPage() {
           A wrong format is a common cause of mismatching codes: the same text
           gives different key bytes in each format. To convert between
           encodings, see the{" "}
-          <Link href="/tools/base64" className="text-blue-600 underline dark:text-blue-400">
+          <Link href="/tools/base64" className="text-link underline">
             Base64 tool
           </Link>
           .
@@ -220,7 +220,7 @@ export default function TotpHowItWorksPage() {
           import an otpauth URI. These events never contain the secret, a
           code, or other input. You can check the content of every request in
           the Network tab of your browser&apos;s developer tools. See the{" "}
-          <Link href="/privacy" className="text-blue-600 underline dark:text-blue-400">
+          <Link href="/privacy" className="text-link underline">
             privacy policy
           </Link>{" "}
           for details.
@@ -317,8 +317,8 @@ function SettingItem({
 }) {
   return (
     <div>
-      <dt className="font-medium text-gray-900 dark:text-gray-100">{name}</dt>
-      <dd className="mt-0.5 text-gray-600 dark:text-gray-400">{children}</dd>
+      <dt className="font-medium text-ink">{name}</dt>
+      <dd className="mt-0.5 text-muted">{children}</dd>
     </div>
   );
 }

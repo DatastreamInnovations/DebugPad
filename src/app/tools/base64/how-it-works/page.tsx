@@ -34,10 +34,10 @@ export default function Base64HowItWorksPage() {
       ]}
       article={{ path: PATH, headline: HEADLINE, description: DESCRIPTION }}
     >
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+        <h1 className="text-3xl font-bold tracking-tight text-ink">
           How the Base64 Encoder &amp; Decoder Works
         </h1>
-        <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
+        <p className="mt-4 text-lg text-muted">
           A plain-language explanation of Base64 encoding, Gzip compression, and
           why this tool processes everything locally in your browser.
         </p>
@@ -53,7 +53,7 @@ export default function Base64HowItWorksPage() {
         <GuideSection title="What this tool does">
           <p>
             The{" "}
-            <Link href="/tools/base64" className="text-blue-600 underline dark:text-blue-400">
+            <Link href="/tools/base64" className="text-link underline">
               Base64 Encode/Decode tool
             </Link>{" "}
             lets you convert text to and from Base64 encoding directly in your
@@ -199,7 +199,7 @@ export default function Base64HowItWorksPage() {
             <li>
               <strong>Inspecting JWT payloads</strong> — JWTs contain
               Base64URL-encoded JSON. While DebugPad has a{" "}
-              <Link href="/tools/jwt" className="text-blue-600 underline dark:text-blue-400">
+              <Link href="/tools/jwt" className="text-link underline">
                 dedicated JWT Inspector
               </Link>
               , the Base64 tool is useful for decoding individual segments.
@@ -246,7 +246,7 @@ export default function Base64HowItWorksPage() {
             omits padding, making it safe for use in URLs and filenames. This
             tool uses standard Base64. For Base64URL decoding (as used in JWTs),
             see the{" "}
-            <Link href="/tools/jwt" className="text-blue-600 underline dark:text-blue-400">
+            <Link href="/tools/jwt" className="text-link underline">
               JWT Inspector
             </Link>
             .

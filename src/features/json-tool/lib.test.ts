@@ -224,3 +224,53 @@ describe("minifyJson", () => {
     expect(r).toEqual({ ok: true, data: "null" });
   });
 });
+
+/* ------------------------------------------------------------------ */
+/*  Fidelity and error position                                        */
+/* ------------------------------------------------------------------ */
+
+describe("lossless behaviour", () => {
+  it("does not alter numbers, key order or duplicate keys", () => {
+    const r = formatJson('{"b":1.0,"2":12345678901234567890,"b":1e2}');
+    expect(r).toEqual({
+      ok: true,
+      data: '{\n  "b": 1.0,\n  "2": 12345678901234567890,\n  "b": 1e2\n}',
+    });
+    expect(minifyJson('{ "n" : 1.0 }')).toEqual({ ok: true, data: '{"n":1.0}' });
+  });
+
+  it("reports where the fault is, counting leading whitespace", () => {
+    const input = '  \n{"name":"Ada",}';
+    const r = validateJson(input);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.error).toContain("Invalid JSON at line 2, column 14");
+    expect(input[r.offset as number]).toBe(",");
+  });
+});
+
+describe("invisible characters at the edges", () => {
+  const BOM = "\uFEFF";
+  const NBSP = "\u00A0";
+
+  it("accepts a byte-order mark, NBSP and U+2028 around the document", () => {
+    const input = `${BOM}{"a":1}${NBSP}\u2028`;
+    expect(validateJson(input)).toEqual({ ok: true, data: "Valid JSON" });
+    expect(formatJson(input)).toEqual({ ok: true, data: '{\n  "a": 1\n}' });
+    expect(minifyJson(input)).toEqual({ ok: true, data: '{"a":1}' });
+    expect(parseJsonSafely(input)).toEqual({ ok: true, value: { a: 1 } });
+  });
+
+  it("still rejects such a character inside the document", () => {
+    expect(validateJson(`{"a":${NBSP}1}`).ok).toBe(false);
+  });
+
+  it("keeps error offsets pointing into the original text", () => {
+    const input = `${BOM}\n{"a":1,}`;
+    const r = validateJson(input);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(input[r.offset as number]).toBe(",");
+    expect(r.error).toContain("line 2, column 7");
+  });
+});

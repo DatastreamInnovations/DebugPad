@@ -6,7 +6,7 @@ const LINK_CLASS = "hover:text-gray-700 dark:hover:text-gray-300";
 export function SiteFooter() {
   return (
     <footer className="border-t border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-      <div className="mx-auto max-w-5xl px-4 py-8 text-sm text-gray-500 dark:text-gray-400">
+      <div className="mx-auto max-w-6xl px-4 py-8 text-sm text-muted">
         <nav
           aria-label="Tools"
           className="flex flex-wrap justify-center gap-x-6 gap-y-2 sm:justify-start"
@@ -22,12 +22,18 @@ export function SiteFooter() {
         </nav>
         <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
           <p>&copy; {new Date().getFullYear()} DebugPad</p>
-          <nav aria-label="Footer" className="flex gap-6">
+          <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+            <Link href="/about" className={LINK_CLASS}>
+              About
+            </Link>
             <Link href="/privacy" className={LINK_CLASS}>
               Privacy
             </Link>
             <Link href="/terms" className={LINK_CLASS}>
               Terms
+            </Link>
+            <Link href="/accessibility" className={LINK_CLASS}>
+              Accessibility
             </Link>
             <Link href="/contact" className={LINK_CLASS}>
               Contact

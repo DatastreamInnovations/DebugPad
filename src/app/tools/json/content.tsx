@@ -16,7 +16,7 @@ export const faq: FaqItem[] = [
   {
     question: "Does formatting change my data?",
     answer:
-      "Usually only whitespace changes, but the document is parsed and written out again, so there are exceptions. Number notation is normalised (1.0 becomes 1), integers above 2^53 lose precision, keys that look like integers move to the front, and a duplicate key keeps only its last value.",
+      "No. Only the whitespace between tokens changes. Numbers keep their notation and every digit, keys stay in their order, duplicate keys are kept, and string escapes are left as written.",
   },
 ];
 
@@ -34,7 +34,7 @@ export function JsonContent() {
           Need to pull values out of a document rather than reformat it? The{" "}
           <Link
             href="/tools/data-inspector"
-            className="text-blue-600 underline dark:text-blue-400"
+            className="text-link underline"
           >
             JSON / XML Inspector
           </Link>{" "}
@@ -46,12 +46,15 @@ export function JsonContent() {
         <ol className="list-decimal space-y-1 pl-6">
           <li>Paste the JSON into the input field.</li>
           <li>
-            Select Format, Minify or Validate. Format and Minify also validate
-            first.
+            The JSON is checked and formatted as soon as you paste it, or
+            shortly after you stop typing. Select Minify for the compact
+            form, or Format to switch back.
           </li>
           <li>
             Read the status line. On success the result appears in Output. On
-            failure the status line shows what the parser rejected.
+            failure it shows what the parser rejected, and Go to error moves
+            the cursor there. The last valid output stays visible, marked as
+            such, until the input is valid again.
           </li>
         </ol>
       </GuideSection>

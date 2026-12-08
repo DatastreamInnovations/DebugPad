@@ -13,7 +13,9 @@ function uint8ToBase64(bytes: Uint8Array): string {
 }
 
 function base64ToUint8(base64: string): Uint8Array {
-  const binary = atob(base64);
+  // Accept Base64URL too ("-" and "_", as in JWTs and URLs). The two
+  // alphabets differ only in those two characters, so this is unambiguous.
+  const binary = atob(base64.replace(/-/g, "+").replace(/_/g, "/"));
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) {
     bytes[i] = binary.charCodeAt(i);

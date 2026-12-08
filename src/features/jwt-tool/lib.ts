@@ -126,6 +126,22 @@ export function formatTimestamp(epoch: number): string {
 }
 
 /**
+ * Format a span of seconds with its two largest units: "2d 3h", "3h 12m",
+ * "4m 12s", "12s". Used for the time until or since a token's expiry.
+ */
+export function formatDuration(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const days = Math.floor(s / 86400);
+  const hours = Math.floor((s % 86400) / 3600);
+  const minutes = Math.floor((s % 3600) / 60);
+  const seconds = s % 60;
+  if (days > 0) return `${days}d ${hours}h`;
+  if (hours > 0) return `${hours}h ${minutes}m`;
+  if (minutes > 0) return `${minutes}m ${seconds}s`;
+  return `${seconds}s`;
+}
+
+/**
  * Check whether a token is expired based on the `exp` claim.
  * Returns null if exp is not a number, true if expired, false if still valid.
  */

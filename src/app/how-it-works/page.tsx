@@ -31,10 +31,10 @@ export default function HowItWorksPage() {
       ]}
       article={{ path: PATH, headline: HEADLINE, description: DESCRIPTION }}
     >
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+        <h1 className="text-3xl font-bold tracking-tight text-ink">
           How DebugPad Works
         </h1>
-        <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
+        <p className="mt-4 text-lg text-muted">
           DebugPad is a collection of free, browser-based developer utilities.
           Every tool on this site is designed to process your input locally on
           your device — not on our servers. Here is how that works and why it
@@ -64,39 +64,39 @@ export default function HowItWorksPage() {
           </p>
           <ul className="list-disc space-y-1 pl-6">
             <li>
-              <Link href="/tools/base64" className="text-blue-600 underline">
+              <Link href="/tools/base64" className="text-link underline">
                 Base64 Encode/Decode
               </Link>{" "}
               — convert text to and from Base64, with optional Gzip compression.{" "}
               <Link
                 href="/tools/base64/how-it-works"
-                className="text-blue-600 underline"
+                className="text-link underline"
               >
                 How the Base64 encoder works &rarr;
               </Link>
             </li>
             <li>
-              <Link href="/tools/jwt" className="text-blue-600 underline">
+              <Link href="/tools/jwt" className="text-link underline">
                 JWT Inspector
               </Link>{" "}
               — decode JSON Web Tokens and inspect headers, payloads, and
               standard claims with human-readable timestamps.{" "}
               <Link
                 href="/tools/jwt/how-it-works"
-                className="text-blue-600 underline"
+                className="text-link underline"
               >
                 How the JWT decoder works &rarr;
               </Link>
             </li>
             <li>
-              <Link href="/tools/totp" className="text-blue-600 underline">
+              <Link href="/tools/totp" className="text-link underline">
                 TOTP Generator
               </Link>{" "}
               — generate time-based one-time passwords from a secret, with
               configurable digits, period, and algorithm.{" "}
               <Link
                 href="/tools/totp/how-it-works"
-                className="text-blue-600 underline"
+                className="text-link underline"
               >
                 How the TOTP generator works &rarr;
               </Link>
@@ -104,7 +104,7 @@ export default function HowItWorksPage() {
             <li>
               <Link
                 href="/tools/data-inspector"
-                className="text-blue-600 underline"
+                className="text-link underline"
               >
                 JSON / XML Inspector
               </Link>{" "}
@@ -112,20 +112,20 @@ export default function HowItWorksPage() {
               XPath queries against documents.{" "}
               <Link
                 href="/tools/data-inspector/how-it-works"
-                className="text-blue-600 underline"
+                className="text-link underline"
               >
                 How the JSON / XML inspector works &rarr;
               </Link>
             </li>
             <li>
-              <Link href="/tools/json" className="text-blue-600 underline">
+              <Link href="/tools/json" className="text-link underline">
                 JSON Formatter &amp; Validator
               </Link>{" "}
               — validate, pretty-print, and minify JSON with friendly error
               messages.{" "}
               <Link
                 href="/tools/json/how-it-works"
-                className="text-blue-600 underline"
+                className="text-link underline"
               >
                 How the JSON formatter works &rarr;
               </Link>
@@ -380,8 +380,8 @@ function UseCaseItem({
 }) {
   return (
     <div>
-      <dt className="font-medium text-gray-900 dark:text-gray-100">{title}</dt>
-      <dd className="mt-1 text-gray-600 dark:text-gray-400">{children}</dd>
+      <dt className="font-medium text-ink">{title}</dt>
+      <dd className="mt-1 text-muted">{children}</dd>
     </div>
   );
 }

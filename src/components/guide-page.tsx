@@ -41,24 +41,44 @@ export function GuideSection({
 }) {
   return (
     <section className="mt-10">
-      <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{title}</h2>
-      <div className="mt-3 space-y-3 text-gray-600 dark:text-gray-400">{children}</div>
+      <h2 className="text-xl font-semibold text-ink">{title}</h2>
+      <div className="mt-3 space-y-3 text-muted">{children}</div>
     </section>
   );
 }
 
-/** FAQ item: bold question, body text answer. */
+/**
+ * FAQ item: bold question, body text answer.
+ *
+ * `collapsible` renders a native <details>, used below the tools so the
+ * questions can be scanned without pushing the page down. The answer stays
+ * in the HTML either way, so it remains readable by search engines and
+ * findable with in-page search.
+ */
 export function GuideFAQ({
   question,
   children,
+  collapsible = false,
 }: {
   question: string;
   children: React.ReactNode;
+  collapsible?: boolean;
 }) {
+  if (collapsible) {
+    return (
+      <details className="group border-b border-gray-100 pb-3 dark:border-gray-800">
+        <summary className="cursor-pointer rounded-sm py-1 marker:text-gray-500">
+          <h3 className="inline font-medium text-ink">{question}</h3>
+        </summary>
+        <p className="mt-1 text-muted">{children}</p>
+      </details>
+    );
+  }
+
   return (
     <div className="border-b border-gray-100 pb-4 dark:border-gray-800">
-      <h3 className="font-medium text-gray-900 dark:text-gray-100">{question}</h3>
-      <p className="mt-1 text-gray-600 dark:text-gray-400">{children}</p>
+      <h3 className="font-medium text-ink">{question}</h3>
+      <p className="mt-1 text-muted">{children}</p>
     </div>
   );
 }
@@ -81,8 +101,8 @@ export function GuideCTA({
 }) {
   return (
     <div className="mt-12 rounded-lg border border-gray-200 bg-white p-6 text-center dark:border-gray-700 dark:bg-gray-900">
-      <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{heading}</h2>
-      <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">{description}</p>
+      <h2 className="text-lg font-semibold text-ink">{heading}</h2>
+      <p className="mt-2 text-sm text-muted">{description}</p>
       <div className="mt-4 flex flex-wrap justify-center gap-3">
         <Link
           href={primaryHref}

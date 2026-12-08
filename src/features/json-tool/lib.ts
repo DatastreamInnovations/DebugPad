@@ -1,80 +1,69 @@
+import {
+  describeError,
+  formatLossless,
+  minifyLossless,
+  validateLossless,
+  type EngineResult,
+} from "./engine";
+
 export type JsonResult =
   | { ok: true; data: string }
-  | { ok: false; error: string };
+  /** `offset` is the character position of the fault in the input, when known. */
+  | { ok: false; error: string; offset?: number };
+
+/**
+ * Pasted and uploaded text often starts with a byte-order mark or ends with
+ * a non-breaking space. JSON's grammar allows only space, tab, LF and CR
+ * around a value, but rejecting a document for an invisible character at
+ * its edge helps nobody. Each such character in the leading and trailing
+ * whitespace becomes a space: same length, so error offsets, lines and
+ * columns still point into the user's text. Whitespace inside the document
+ * is not touched.
+ */
+function normaliseEdges(input: string): string {
+  const toSpaces = (run: string) => run.replace(/[^ \t\n\r]/g, " ");
+  return input.replace(/^\s+/, toSpaces).replace(/\s+$/, toSpaces);
+}
 
 /**
  * Parse JSON safely and return the parsed value, or a friendly error
- * with position information when available.
+ * with position information.
  */
 export function parseJsonSafely(
   input: string,
 ): { ok: true; value: unknown } | { ok: false; error: string } {
-  const trimmed = input.trim();
-  if (!trimmed) return { ok: false, error: "Empty input" };
-  try {
-    return { ok: true, value: JSON.parse(trimmed) };
-  } catch (e) {
-    return { ok: false, error: friendlyJsonError(e) };
-  }
+  if (!input.trim()) return { ok: false, error: "Empty input" };
+  const source = normaliseEdges(input);
+  const error = validateLossless(source);
+  if (error) return { ok: false, error: describeError(error) };
+  return { ok: true, value: JSON.parse(source) };
 }
 
 /** Validate JSON and return a success or error message. */
 export function validateJson(input: string): JsonResult {
-  const result = parseJsonSafely(input);
-  if (result.ok) return { ok: true, data: "Valid JSON" };
-  return { ok: false, error: result.error };
+  if (!input.trim()) return { ok: false, error: "Empty input" };
+  const error = validateLossless(normaliseEdges(input));
+  if (error) return { ok: false, error: describeError(error), offset: error.offset };
+  return { ok: true, data: "Valid JSON" };
 }
 
-/** Pretty-print JSON with the given indent (default 2 spaces). */
+/**
+ * Pretty-print JSON with the given indent (default 2 spaces).
+ * Only whitespace changes: see ./engine.
+ */
 export function formatJson(input: string, indent = 2): JsonResult {
-  const trimmed = input.trim();
-  if (!trimmed) return { ok: true, data: "" };
-  const result = parseJsonSafely(trimmed);
-  if (!result.ok) return result;
-  return { ok: true, data: JSON.stringify(result.value, null, indent) };
+  if (!input.trim()) return { ok: true, data: "" };
+  return toResult(formatLossless(normaliseEdges(input), indent));
 }
 
 /** Minify JSON by removing all unnecessary whitespace. */
 export function minifyJson(input: string): JsonResult {
-  const trimmed = input.trim();
-  if (!trimmed) return { ok: true, data: "" };
-  const result = parseJsonSafely(trimmed);
-  if (!result.ok) return result;
-  return { ok: true, data: JSON.stringify(result.value) };
+  if (!input.trim()) return { ok: true, data: "" };
+  return toResult(minifyLossless(normaliseEdges(input)));
 }
 
-/* ------------------------------------------------------------------ */
-/*  Internal helpers                                                   */
-/* ------------------------------------------------------------------ */
-
-/**
- * Extract a user-friendly message from a JSON parse error.
- * Most engines include "at position N" or "at line L column C" —
- * we normalise those into a consistent format.
- */
-function friendlyJsonError(e: unknown): string {
-  if (!(e instanceof SyntaxError)) return "Invalid JSON";
-  const msg = e.message;
-
-  // V8 / Node / Chrome: "... at position 42"
-  const posMatch = msg.match(/at position (\d+)/);
-  if (posMatch) {
-    return `Invalid JSON at position ${posMatch[1]}: ${cleanMessage(msg)}`;
-  }
-
-  // Firefox: "... at line 3 column 5"
-  const lineColMatch = msg.match(/at line (\d+) column (\d+)/);
-  if (lineColMatch) {
-    return `Invalid JSON at line ${lineColMatch[1]}, column ${lineColMatch[2]}: ${cleanMessage(msg)}`;
-  }
-
-  return `Invalid JSON: ${cleanMessage(msg)}`;
-}
-
-/** Strip the engine-specific prefix from the error message. */
-function cleanMessage(msg: string): string {
-  return msg
-    .replace(/^JSON\.parse:\s*/, "")
-    .replace(/^Unexpected/, "unexpected")
-    .replace(/^Expected/, "expected");
+function toResult(result: EngineResult): JsonResult {
+  return result.ok
+    ? result
+    : { ok: false, error: describeError(result.error), offset: result.error.offset };
 }

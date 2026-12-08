@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { encode } from "uqr";
 import {
   DEFAULT_ALGORITHM,
@@ -22,8 +22,19 @@ import {
   validatePeriod,
 } from "./lib";
 import type { Bytes, Result, SecretFormat, TotpAlgorithm } from "./types";
-import { ToolBtn, ToolToggle, ToolNotice } from "@/components/tool-ui";
-import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
+import {
+  CopyButton,
+  SegmentedControl,
+  ToolBtn,
+  ToolNotice,
+  ToolStatus,
+  TOOL_INPUT_CLASS,
+  TOOL_LABEL_CLASS,
+  TOOL_LEGEND_CLASS,
+} from "@/components/tool-ui";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useHandoff } from "@/hooks/useHandoff";
+import { useNowSeconds } from "@/hooks/useNowSeconds";
 import { analytics } from "@/lib/analytics";
 
 /* ------------------------------------------------------------------ */
@@ -36,7 +47,11 @@ const FORMATS: { value: SecretFormat; label: string }[] = [
   { value: "utf8", label: "Text" },
 ];
 
-const ALGORITHMS: TotpAlgorithm[] = ["SHA-1", "SHA-256", "SHA-512"];
+const ALGORITHMS: { value: TotpAlgorithm; label: string }[] = [
+  { value: "SHA-1", label: "SHA-1" },
+  { value: "SHA-256", label: "SHA-256" },
+  { value: "SHA-512", label: "SHA-512" },
+];
 
 const PLACEHOLDERS: Record<SecretFormat, string> = {
   base32: "e.g. JBSWY3DPEHPK3PXP, or paste an otpauth:// URI",
@@ -47,52 +62,19 @@ const PLACEHOLDERS: Record<SecretFormat, string> = {
 /** Largest Unix time (seconds) the timestamp field accepts: year 9999. */
 const MAX_TIMESTAMP = 253402300799;
 
-const LABEL_CLASS = "text-sm font-medium text-gray-700 dark:text-gray-300";
-const LEGEND_CLASS =
-  "mb-1.5 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400";
-const INPUT_CLASS =
-  "rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-600 dark:focus:border-blue-400 dark:focus:ring-blue-400";
+/** How long a value must stay unchanged before its validation message shows. */
+const SETTLE_MS = 500;
+
+const SECRET_STATUS_ID = "totp-secret-status";
+const DIGITS_STATUS_ID = "totp-digits-status";
+const PERIOD_STATUS_ID = "totp-period-status";
+const TIMESTAMP_STATUS_ID = "totp-timestamp-status";
+
+// Like TOOL_INPUT_CLASS but without w-full, for the fixed-width number inputs.
+const NARROW_INPUT_CLASS =
+  "rounded-md border border-gray-500 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400";
 const READONLY_CLASS =
-  "w-full resize-y rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100";
-
-/* ------------------------------------------------------------------ */
-/*  Clock                                                              */
-/* ------------------------------------------------------------------ */
-
-/*
- * Current Unix time in whole seconds, as an external store. The server
- * snapshot is null, so the statically exported HTML contains no time and
- * hydration cannot mismatch.
- */
-let clockSeconds: number | null = null;
-
-function readClock(): number {
-  return Math.floor(Date.now() / 1000);
-}
-
-function subscribeClock(onChange: () => void): () => void {
-  clockSeconds = readClock();
-  const id = setInterval(() => {
-    const next = readClock();
-    if (next !== clockSeconds) {
-      clockSeconds = next;
-      onChange();
-    }
-  }, 200);
-  return () => {
-    clearInterval(id);
-    // Do not serve an old time to the next mount.
-    clockSeconds = null;
-  };
-}
-
-function useNowSeconds(): number | null {
-  return useSyncExternalStore(
-    subscribeClock,
-    () => clockSeconds,
-    () => null,
-  );
-}
+  "w-full resize-y rounded-md border border-gray-500 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-100";
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
@@ -157,7 +139,6 @@ export function TotpTool() {
     counter: number;
     error: string;
   } | null>(null);
-  const [copiedKey, copy] = useCopyToClipboard();
   const nowSeconds = useNowSeconds();
 
   /* ---- Derived input state ---- */
@@ -188,6 +169,25 @@ export function TotpTool() {
     (!/^\d+$/.test(timestampInput.trim()) || customSeconds > MAX_TIMESTAMP)
       ? `Timestamp must be Unix time in whole seconds, from 0 to ${MAX_TIMESTAMP}.`
       : null;
+
+  // Validation messages wait until the value has stopped changing, so they
+  // neither flicker nor get announced on every keystroke.
+  const secretSettled = useDebouncedValue(secret, SETTLE_MS) === secret;
+  const digitsSettled = useDebouncedValue(digitsInput, SETTLE_MS) === digitsInput;
+  const periodSettled = useDebouncedValue(periodInput, SETTLE_MS) === periodInput;
+  const timestampSettled =
+    useDebouncedValue(timestampInput, SETTLE_MS) === timestampInput;
+
+  const secretError =
+    keyResult && !keyResult.ok
+      ? keyResult.error
+      : uriResult && !uriResult.ok
+        ? uriResult.error
+        : null;
+  const shownSecretError = secretSettled ? secretError : null;
+  const shownDigitsError = digitsSettled ? digitsError : null;
+  const shownPeriodError = periodSettled ? periodError : null;
+  const shownTimestampError = timestampSettled ? timestampError : null;
 
   const seconds = hasCustomTime ? (timestampError ? null : customSeconds) : nowSeconds;
   const settingsValid = !digitsError && !periodError;
@@ -298,15 +298,19 @@ export function TotpTool() {
     return true;
   }
 
+  // An otpauth:// URI pasted on the home page arrives here already imported.
+  useHandoff("totp", (handoff) => {
+    if (!importUri(handoff.text)) setSecret(handoff.text);
+  });
+
   function handleGenerate() {
     analytics.track("totp_generate_secret");
     setSecret(generateSecret());
     setFormat("base32");
   }
 
-  function handleCopy(target: "current" | "previous" | "next" | "uri", text: string) {
+  function trackCopy(target: "current" | "previous" | "next" | "uri") {
     analytics.track("totp_copy", { target });
-    copy(text, target);
   }
 
   function toggleAdvanced() {
@@ -328,7 +332,7 @@ export function TotpTool() {
       {/* Secret */}
       <div>
         <div className="mb-1.5 flex items-center justify-between">
-          <label htmlFor="totp-secret" className={LABEL_CLASS}>
+          <label htmlFor="totp-secret" className={TOOL_LABEL_CLASS}>
             Secret
           </label>
           <div className="flex gap-2">
@@ -356,52 +360,30 @@ export function TotpTool() {
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
-          className={`w-full ${INPUT_CLASS}`}
+          aria-invalid={shownSecretError ? true : undefined}
+          aria-describedby={SECRET_STATUS_ID}
+          className={TOOL_INPUT_CLASS}
         />
       </div>
 
       {/* Settings */}
       <div className="flex flex-wrap gap-4">
-        <fieldset>
-          <legend className={LEGEND_CLASS}>Secret format</legend>
-          <div
-            className="inline-flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600"
-            role="group"
-          >
-            {FORMATS.map((f, i) => (
-              <ToolToggle
-                key={f.value}
-                active={format === f.value}
-                onClick={() => setFormat(f.value)}
-                divider={i > 0}
-              >
-                {f.label}
-              </ToolToggle>
-            ))}
-          </div>
-        </fieldset>
+        <SegmentedControl
+          legend="Secret format"
+          value={format}
+          onChange={setFormat}
+          options={FORMATS}
+        />
 
-        <fieldset>
-          <legend className={LEGEND_CLASS}>Algorithm</legend>
-          <div
-            className="inline-flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600"
-            role="group"
-          >
-            {ALGORITHMS.map((a, i) => (
-              <ToolToggle
-                key={a}
-                active={algorithm === a}
-                onClick={() => setAlgorithm(a)}
-                divider={i > 0}
-              >
-                {a}
-              </ToolToggle>
-            ))}
-          </div>
-        </fieldset>
+        <SegmentedControl
+          legend="Algorithm"
+          value={algorithm}
+          onChange={setAlgorithm}
+          options={ALGORITHMS}
+        />
 
         <div>
-          <label htmlFor="totp-digits" className={`block ${LEGEND_CLASS}`}>
+          <label htmlFor="totp-digits" className={`block ${TOOL_LEGEND_CLASS}`}>
             Digits
           </label>
           <input
@@ -413,13 +395,14 @@ export function TotpTool() {
             step={1}
             value={digitsInput}
             onChange={(e) => setDigitsInput(e.target.value)}
-            aria-invalid={digitsError ? true : undefined}
-            className={`w-20 py-1.5 ${INPUT_CLASS}`}
+            aria-invalid={shownDigitsError ? true : undefined}
+            aria-describedby={DIGITS_STATUS_ID}
+            className={`w-20 py-1.5 ${NARROW_INPUT_CLASS}`}
           />
         </div>
 
         <div>
-          <label htmlFor="totp-period" className={`block ${LEGEND_CLASS}`}>
+          <label htmlFor="totp-period" className={`block ${TOOL_LEGEND_CLASS}`}>
             Period (seconds)
           </label>
           <input
@@ -431,42 +414,49 @@ export function TotpTool() {
             step={1}
             value={periodInput}
             onChange={(e) => setPeriodInput(e.target.value)}
-            aria-invalid={periodError ? true : undefined}
-            className={`w-28 py-1.5 ${INPUT_CLASS}`}
+            aria-invalid={shownPeriodError ? true : undefined}
+            aria-describedby={PERIOD_STATUS_ID}
+            className={`w-28 py-1.5 ${NARROW_INPUT_CLASS}`}
           />
         </div>
       </div>
 
       {/* Errors */}
-      {keyResult && !keyResult.ok && (
-        <ToolNotice variant="error">{keyResult.error}</ToolNotice>
-      )}
-      {uriResult && !uriResult.ok && (
-        <ToolNotice variant="error">{uriResult.error}</ToolNotice>
-      )}
-      {uriResult?.ok && (
-        <ToolNotice variant="info">
-          Press Enter to import this otpauth URI.
-        </ToolNotice>
-      )}
-      {digitsError && <ToolNotice variant="error">{digitsError}</ToolNotice>}
-      {periodError && <ToolNotice variant="error">{periodError}</ToolNotice>}
-      {timestampError && <ToolNotice variant="error">{timestampError}</ToolNotice>}
-      {computeError && <ToolNotice variant="error">{computeError}</ToolNotice>}
+      {/* The live regions stay mounted while empty. `contents` keeps the empty
+          ones out of the layout; only a region with a message takes space. */}
+      <div className="contents [&>:not(:empty)]:mb-6">
+        <ToolStatus id={SECRET_STATUS_ID} variant="error">
+          {shownSecretError}
+        </ToolStatus>
+        <ToolStatus id={DIGITS_STATUS_ID} variant="error">
+          {shownDigitsError}
+        </ToolStatus>
+        <ToolStatus id={PERIOD_STATUS_ID} variant="error">
+          {shownPeriodError}
+        </ToolStatus>
+        <ToolStatus id={TIMESTAMP_STATUS_ID} variant="error">
+          {shownTimestampError}
+        </ToolStatus>
+      </div>
+      {/* Both appear in response to input, so they live in a region that is
+          mounted beforehand and are announced. */}
+      <ToolStatus variant={computeError ? "error" : "info"}>
+        {computeError ?? (uriResult?.ok && "Press Enter to import this otpauth URI.")}
+      </ToolStatus>
 
       {/* Codes */}
       {ready && (
         <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className={LEGEND_CLASS}>Current code</div>
+              <div className={TOOL_LEGEND_CLASS}>Current code</div>
               <output
                 aria-label={
                   currentCode
                     ? `Current code ${currentCode.split("").join(" ")}`
                     : "Computing the current code"
                 }
-                className="flex gap-3 font-mono text-4xl font-semibold tracking-wider text-gray-900 dark:text-gray-100"
+                className="flex gap-3 font-mono text-4xl font-semibold tracking-wider text-ink"
               >
                 {splitCode(currentCode ?? "-".repeat(digits)).map((part, i) => (
                   <span key={i} className={currentCode ? undefined : "opacity-30"}>
@@ -475,37 +465,35 @@ export function TotpTool() {
                 ))}
               </output>
             </div>
-            <ToolBtn
-              onClick={() => currentCode && handleCopy("current", currentCode)}
+            <CopyButton
+              label="Copy current code"
+              getText={() => currentCode ?? ""}
+              onClick={() => trackCopy("current")}
               disabled={!currentCode}
-            >
-              {copiedKey === "current" ? "Copied!" : "Copy"}
-            </ToolBtn>
+            />
           </div>
 
           {remaining !== null && (
             <div className="mt-3">
+              {/* Decorative: the text below carries the countdown, and a
+                  progressbar value changing every second is noisy for
+                  screen readers. */}
               <div
-                role="progressbar"
-                aria-label="Time until the next code"
-                aria-valuemin={0}
-                aria-valuemax={period}
-                aria-valuenow={remaining}
-                aria-valuetext={`${remaining} seconds`}
-                className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"
+                aria-hidden="true"
+                className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700 forced-colors:border forced-colors:border-[CanvasText]"
               >
                 <div
-                  className="h-full rounded-full bg-blue-600 dark:bg-blue-400"
+                  className="h-full rounded-full bg-blue-600 dark:bg-blue-400 forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight]"
                   style={{ width: `${(remaining / period) * 100}%` }}
                 />
               </div>
-              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+              <p className="mt-1 text-sm text-muted">
                 Next code in {remaining} s
               </p>
             </div>
           )}
           {hasCustomTime && windowStartMs !== null && (
-            <p className="mt-3 text-sm text-gray-600 dark:text-gray-400">
+            <p className="mt-3 text-sm text-muted">
               Valid from {formatUtc(windowStartMs)} until{" "}
               {formatUtc(windowStartMs + period * 1000)} (custom timestamp).
             </p>
@@ -515,14 +503,14 @@ export function TotpTool() {
             <AdjacentCode
               label="Previous code"
               code={shown.previous}
-              copied={copiedKey === "previous"}
-              onCopy={(code) => handleCopy("previous", code)}
+              copyLabel="Copy previous code"
+              onCopy={() => trackCopy("previous")}
             />
             <AdjacentCode
               label="Next code"
               code={shown.next}
-              copied={copiedKey === "next"}
-              onCopy={(code) => handleCopy("next", code)}
+              copyLabel="Copy next code"
+              onCopy={() => trackCopy("next")}
             />
           </div>
         </div>
@@ -533,7 +521,7 @@ export function TotpTool() {
         <ToolBtn
           onClick={toggleAdvanced}
           aria-expanded={advancedOpen}
-          aria-controls="totp-advanced"
+          aria-controls={advancedOpen ? "totp-advanced" : undefined}
         >
           {advancedOpen ? "Hide advanced" : "Show advanced"}
         </ToolBtn>
@@ -543,7 +531,7 @@ export function TotpTool() {
             {/* Custom timestamp */}
             <div>
               <div className="mb-1.5 flex items-center justify-between">
-                <label htmlFor="totp-timestamp" className={LABEL_CLASS}>
+                <label htmlFor="totp-timestamp" className={TOOL_LABEL_CLASS}>
                   Timestamp (Unix seconds)
                 </label>
                 <ToolBtn onClick={() => setTimestampInput("")} disabled={!hasCustomTime}>
@@ -561,10 +549,11 @@ export function TotpTool() {
                 }
                 autoComplete="off"
                 spellCheck={false}
-                aria-invalid={timestampError ? true : undefined}
-                className={`w-full ${INPUT_CLASS}`}
+                aria-invalid={shownTimestampError ? true : undefined}
+                aria-describedby={TIMESTAMP_STATUS_ID}
+                className={TOOL_INPUT_CLASS}
               />
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              <p className="mt-1 text-xs text-muted">
                 Leave empty to follow the clock of this device.
               </p>
             </div>
@@ -572,7 +561,7 @@ export function TotpTool() {
             {/* otpauth URI */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="totp-issuer" className={`mb-1.5 block ${LABEL_CLASS}`}>
+                <label htmlFor="totp-issuer" className={`mb-1.5 block ${TOOL_LABEL_CLASS}`}>
                   Issuer (optional)
                 </label>
                 <input
@@ -583,11 +572,11 @@ export function TotpTool() {
                   placeholder="e.g. Example"
                   autoComplete="off"
                   spellCheck={false}
-                  className={`w-full ${INPUT_CLASS}`}
+                  className={TOOL_INPUT_CLASS}
                 />
               </div>
               <div>
-                <label htmlFor="totp-account" className={`mb-1.5 block ${LABEL_CLASS}`}>
+                <label htmlFor="totp-account" className={`mb-1.5 block ${TOOL_LABEL_CLASS}`}>
                   Account
                 </label>
                 <input
@@ -598,7 +587,7 @@ export function TotpTool() {
                   placeholder="user"
                   autoComplete="off"
                   spellCheck={false}
-                  className={`w-full ${INPUT_CLASS}`}
+                  className={TOOL_INPUT_CLASS}
                 />
               </div>
             </div>
@@ -607,12 +596,14 @@ export function TotpTool() {
               <>
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
-                    <label htmlFor="totp-uri" className={LABEL_CLASS}>
+                    <label htmlFor="totp-uri" className={TOOL_LABEL_CLASS}>
                       otpauth URI
                     </label>
-                    <ToolBtn onClick={() => handleCopy("uri", otpauthUri)}>
-                      {copiedKey === "uri" ? "Copied!" : "Copy"}
-                    </ToolBtn>
+                    <CopyButton
+                      label="Copy otpauth URI"
+                      getText={() => otpauthUri}
+                      onClick={() => trackCopy("uri")}
+                    />
                   </div>
                   <textarea
                     id="totp-uri"
@@ -626,13 +617,13 @@ export function TotpTool() {
 
                 {qr && (
                   <div>
-                    <div className={`mb-1.5 ${LABEL_CLASS}`}>QR code</div>
+                    <div className={`mb-1.5 ${TOOL_LABEL_CLASS}`}>QR code</div>
                     <svg
                       role="img"
                       aria-label="QR code of the otpauth URI"
                       viewBox={`0 0 ${qr.size} ${qr.size}`}
                       shapeRendering="crispEdges"
-                      className="h-56 w-56 rounded-md border border-gray-300 dark:border-gray-600"
+                      className="h-56 w-56 rounded-md border border-control"
                     >
                       <rect width={qr.size} height={qr.size} fill="#ffffff" />
                       <path d={qr.path} fill="#000000" />
@@ -646,7 +637,7 @@ export function TotpTool() {
                 </ToolNotice>
               </>
             ) : (
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+              <p className="text-sm text-muted">
                 {hasSecret
                   ? "Fix the errors above to see the otpauth URI and QR code."
                   : "Enter a secret to see the otpauth URI and QR code."}
@@ -666,27 +657,32 @@ export function TotpTool() {
 function AdjacentCode({
   label,
   code,
-  copied,
+  copyLabel,
   onCopy,
 }: {
   label: string;
   code: string | null;
-  copied: boolean;
-  onCopy: (code: string) => void;
+  /** Accessible name of the copy button. */
+  copyLabel: string;
+  /** Runs before copying, for analytics. */
+  onCopy: () => void;
 }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <div>
-        <div className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
+        <div className="text-xs font-medium uppercase tracking-wide text-muted">
           {label}
         </div>
-        <div className="font-mono text-lg text-gray-900 dark:text-gray-100">
+        <div className="font-mono text-lg text-ink">
           {code ?? "—"}
         </div>
       </div>
-      <ToolBtn onClick={() => code && onCopy(code)} disabled={!code}>
-        {copied ? "Copied!" : "Copy"}
-      </ToolBtn>
+      <CopyButton
+        label={copyLabel}
+        getText={() => code ?? ""}
+        onClick={onCopy}
+        disabled={!code}
+      />
     </div>
   );
 }

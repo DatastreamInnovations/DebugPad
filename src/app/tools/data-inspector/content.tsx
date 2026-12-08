@@ -35,7 +35,7 @@ export function DataInspectorContent() {
           you only need JSON formatting, the{" "}
           <Link
             href="/tools/json"
-            className="text-blue-600 underline dark:text-blue-400"
+            className="text-link underline"
           >
             JSON Formatter &amp; Validator
           </Link>{" "}
