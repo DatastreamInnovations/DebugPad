@@ -9,10 +9,14 @@ import {
 } from "@/components/guide-page";
 import { RelatedTools } from "@/components/RelatedTools";
 
-export const metadata = buildMetadata({
-  title: "How It Works — Browser-Based Developer Tools",
-  description:
-    "Learn how DebugTools works: free developer tools that process your data locally in the browser. No server round-trips, no tracking, and useful for privacy-conscious debugging workflows.",
+const PATH = "/how-it-works";
+const HEADLINE = "How DebugTools Works";
+const DESCRIPTION =
+  "How DebugTools works: free developer tools that process your input locally in the browser, without a server round-trip for processing.";
+
+export const metadata = buildMetadata(PATH, {
+  title: HEADLINE,
+  description: DESCRIPTION,
   openGraph: {
     type: "article",
   },
@@ -20,7 +24,13 @@ export const metadata = buildMetadata({
 
 export default function HowItWorksPage() {
   return (
-    <GuideArticle>
+    <GuideArticle
+      crumbs={[
+        { name: "Home", path: "/" },
+        { name: "How it works", path: PATH },
+      ]}
+      article={{ path: PATH, headline: HEADLINE, description: DESCRIPTION }}
+    >
         <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
           How DebugTools Works
         </h1>
@@ -62,7 +72,7 @@ export default function HowItWorksPage() {
                 href="/tools/base64/how-it-works"
                 className="text-blue-600 underline"
               >
-                Learn more &rarr;
+                How the Base64 encoder works &rarr;
               </Link>
             </li>
             <li>
@@ -75,7 +85,7 @@ export default function HowItWorksPage() {
                 href="/tools/jwt/how-it-works"
                 className="text-blue-600 underline"
               >
-                Learn more &rarr;
+                How the JWT decoder works &rarr;
               </Link>
             </li>
             <li>
@@ -88,7 +98,7 @@ export default function HowItWorksPage() {
                 href="/tools/totp/how-it-works"
                 className="text-blue-600 underline"
               >
-                Learn more &rarr;
+                How the TOTP generator works &rarr;
               </Link>
             </li>
             <li>
@@ -104,7 +114,7 @@ export default function HowItWorksPage() {
                 href="/tools/data-inspector/how-it-works"
                 className="text-blue-600 underline"
               >
-                Learn more &rarr;
+                How the JSON / XML inspector works &rarr;
               </Link>
             </li>
             <li>
@@ -117,7 +127,7 @@ export default function HowItWorksPage() {
                 href="/tools/json/how-it-works"
                 className="text-blue-600 underline"
               >
-                Learn more &rarr;
+                How the JSON formatter works &rarr;
               </Link>
             </li>
           </ul>

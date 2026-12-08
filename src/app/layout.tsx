@@ -4,7 +4,9 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
+import { JsonLd } from "@/components/JsonLd";
 import { buildMetadata, SITE_NAME } from "@/lib/seo";
+import { websiteSchema } from "@/lib/structured-data";
 import "@/styles/globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -21,7 +23,7 @@ const foucScript = `(function(){
   } catch(e) {}
 })()`;
 
-export const metadata: Metadata = buildMetadata({
+export const metadata: Metadata = buildMetadata(null, {
   title: {
     default: SITE_NAME,
     template: `%s — ${SITE_NAME}`,
@@ -50,6 +52,7 @@ export default function RootLayout({
       <body
         className={`${inter.className} flex min-h-screen min-h-dvh flex-col bg-gray-50 text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100`}
       >
+        <JsonLd data={websiteSchema()} />
         <ThemeProvider>
           <SiteHeader />
           <main className="flex-1">{children}</main>

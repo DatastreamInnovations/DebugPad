@@ -3,7 +3,7 @@ import { tools, getCategories } from "@/lib/tools/registry";
 import { buildMetadata } from "@/lib/seo";
 import { ToolsDirectory } from "./ToolsDirectory";
 
-export const metadata = buildMetadata({
+export const metadata = buildMetadata("/tools", {
   title: "All Tools",
   description:
     "Browse all browser-based developer tools. Search by name, filter by category.",

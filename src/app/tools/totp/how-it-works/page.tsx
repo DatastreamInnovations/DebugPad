@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
-import { getRelatedTools } from "@/lib/tools/registry";
+import { getRelatedTools, getToolBySlug } from "@/lib/tools/registry";
 import {
   GuideArticle,
   GuideSection,
@@ -9,10 +9,15 @@ import {
 } from "@/components/guide-page";
 import { RelatedTools } from "@/components/RelatedTools";
 
-export const metadata = buildMetadata({
-  title: "How the TOTP Generator Works",
-  description:
-    "Learn how the DebugTools TOTP Generator computes time-based one-time passwords in your browser: counter, HMAC, truncation, and the digits, period, and algorithm settings.",
+const tool = getToolBySlug("totp")!;
+const PATH = "/tools/totp/how-it-works";
+const HEADLINE = "How the TOTP Generator Works";
+const DESCRIPTION =
+  "How the DebugTools TOTP Generator computes one-time passwords in your browser: counter, HMAC, truncation, and the digits, period and algorithm settings.";
+
+export const metadata = buildMetadata(PATH, {
+  title: HEADLINE,
+  description: DESCRIPTION,
   openGraph: {
     type: "article",
   },
@@ -20,7 +25,15 @@ export const metadata = buildMetadata({
 
 export default function TotpHowItWorksPage() {
   return (
-    <GuideArticle>
+    <GuideArticle
+      crumbs={[
+        { name: "Home", path: "/" },
+        { name: "Tools", path: "/tools" },
+        { name: tool.name, path: "/tools/totp" },
+        { name: "How it works", path: PATH },
+      ]}
+      article={{ path: PATH, headline: HEADLINE, description: DESCRIPTION }}
+    >
       <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
         How the TOTP Generator Works
       </h1>

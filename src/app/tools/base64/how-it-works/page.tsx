@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
-import { getRelatedTools } from "@/lib/tools/registry";
+import { getRelatedTools, getToolBySlug } from "@/lib/tools/registry";
 import {
   GuideArticle,
   GuideSection,
@@ -9,10 +9,15 @@ import {
 } from "@/components/guide-page";
 import { RelatedTools } from "@/components/RelatedTools";
 
-export const metadata = buildMetadata({
-  title: "How the Base64 Encoder & Decoder Works",
-  description:
-    "Learn how the DebugTools Base64 encoder and decoder works, why input is processed locally in your browser, and when Base64 with Gzip compression is useful for developers.",
+const tool = getToolBySlug("base64")!;
+const PATH = "/tools/base64/how-it-works";
+const HEADLINE = "How the Base64 Encoder & Decoder Works";
+const DESCRIPTION =
+  "How the DebugTools Base64 encoder and decoder works, why input is processed in your browser, and when Base64 with gzip compression is useful.";
+
+export const metadata = buildMetadata(PATH, {
+  title: HEADLINE,
+  description: DESCRIPTION,
   openGraph: {
     type: "article",
   },
@@ -20,7 +25,15 @@ export const metadata = buildMetadata({
 
 export default function Base64HowItWorksPage() {
   return (
-    <GuideArticle>
+    <GuideArticle
+      crumbs={[
+        { name: "Home", path: "/" },
+        { name: "Tools", path: "/tools" },
+        { name: tool.name, path: "/tools/base64" },
+        { name: "How it works", path: PATH },
+      ]}
+      article={{ path: PATH, headline: HEADLINE, description: DESCRIPTION }}
+    >
         <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
           How the Base64 Encoder &amp; Decoder Works
         </h1>

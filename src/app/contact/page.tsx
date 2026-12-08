@@ -1,7 +1,7 @@
 import { PageContainer } from "@/components/PageContainer";
 import { buildMetadata } from "@/lib/seo";
 
-export const metadata = buildMetadata({
+export const metadata = buildMetadata("/contact", {
   title: "Contact",
   description: "Get in touch with the DebugTools team.",
 });

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
-import { getRelatedTools } from "@/lib/tools/registry";
+import { getRelatedTools, getToolBySlug } from "@/lib/tools/registry";
 import {
   GuideArticle,
   GuideSection,
@@ -9,10 +9,15 @@ import {
 } from "@/components/guide-page";
 import { RelatedTools } from "@/components/RelatedTools";
 
-export const metadata = buildMetadata({
-  title: "How the JSON Formatter & Validator Works",
-  description:
-    "Learn how the DebugTools JSON Formatter & Validator works, how JSON parsing and error reporting work, and why input is processed locally in your browser.",
+const tool = getToolBySlug("json")!;
+const PATH = "/tools/json/how-it-works";
+const HEADLINE = "How the JSON Formatter & Validator Works";
+const DESCRIPTION =
+  "Learn how the DebugTools JSON Formatter & Validator works, how JSON parsing and error reporting work, and why input is processed locally in your browser.";
+
+export const metadata = buildMetadata(PATH, {
+  title: HEADLINE,
+  description: DESCRIPTION,
   openGraph: {
     type: "article",
   },
@@ -20,7 +25,15 @@ export const metadata = buildMetadata({
 
 export default function JsonHowItWorksPage() {
   return (
-    <GuideArticle>
+    <GuideArticle
+      crumbs={[
+        { name: "Home", path: "/" },
+        { name: "Tools", path: "/tools" },
+        { name: tool.name, path: "/tools/json" },
+        { name: "How it works", path: PATH },
+      ]}
+      article={{ path: PATH, headline: HEADLINE, description: DESCRIPTION }}
+    >
       <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
         How the JSON Formatter &amp; Validator Works
       </h1>
