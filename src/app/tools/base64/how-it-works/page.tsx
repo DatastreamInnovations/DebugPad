@@ -13,7 +13,7 @@ const tool = getToolBySlug("base64")!;
 const PATH = "/tools/base64/how-it-works";
 const HEADLINE = "How the Base64 Encoder & Decoder Works";
 const DESCRIPTION =
-  "How the DebugTools Base64 encoder and decoder works, why input is processed in your browser, and when Base64 with gzip compression is useful.";
+  "How the DebugPad Base64 encoder and decoder works, why input is processed in your browser, and when Base64 with gzip compression is useful.";
 
 export const metadata = buildMetadata(PATH, {
   title: HEADLINE,
@@ -198,7 +198,7 @@ export default function Base64HowItWorksPage() {
             </li>
             <li>
               <strong>Inspecting JWT payloads</strong> — JWTs contain
-              Base64URL-encoded JSON. While DebugTools has a{" "}
+              Base64URL-encoded JSON. While DebugPad has a{" "}
               <Link href="/tools/jwt" className="text-blue-600 underline dark:text-blue-400">
                 dedicated JWT Inspector
               </Link>
@@ -266,7 +266,7 @@ export default function Base64HowItWorksPage() {
           primaryHref="/tools/base64"
           primaryLabel="Open the Base64 Tool"
           secondaryHref="/how-it-works"
-          secondaryLabel="How DebugTools works"
+          secondaryLabel="How DebugPad works"
         />
     </GuideArticle>
   );

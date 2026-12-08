@@ -1,4 +1,4 @@
-## Project Guide — DebugTools
+## Project Guide — DebugPad
 
 This file is the central source of truth for future coding-agent sessions and contributors. It documents product goals, architecture, conventions, implementation standards, and step-by-step guidance so agents and humans can extend the codebase without introducing architectural drift.
 

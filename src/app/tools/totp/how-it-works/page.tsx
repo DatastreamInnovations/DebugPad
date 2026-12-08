@@ -13,7 +13,7 @@ const tool = getToolBySlug("totp")!;
 const PATH = "/tools/totp/how-it-works";
 const HEADLINE = "How the TOTP Generator Works";
 const DESCRIPTION =
-  "How the DebugTools TOTP Generator computes one-time passwords in your browser: counter, HMAC, truncation, and the digits, period and algorithm settings.";
+  "How the DebugPad TOTP Generator computes one-time passwords in your browser: counter, HMAC, truncation, and the digits, period and algorithm settings.";
 
 export const metadata = buildMetadata(PATH, {
   title: HEADLINE,
@@ -298,7 +298,7 @@ export default function TotpHowItWorksPage() {
         primaryHref="/tools/totp"
         primaryLabel="Open the TOTP Generator"
         secondaryHref="/how-it-works"
-        secondaryLabel="How DebugTools works"
+        secondaryLabel="How DebugPad works"
       />
     </GuideArticle>
   );

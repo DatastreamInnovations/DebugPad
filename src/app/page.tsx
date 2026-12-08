@@ -4,7 +4,7 @@ import { getFeaturedTools } from "@/lib/tools/registry";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata("/", {
-  title: { absolute: "DebugTools — Free Browser-Based Developer Tools" },
+  title: { absolute: "DebugPad — Free Browser-Based Developer Tools" },
   description:
     "Free developer tools that run in your browser: JWT decoder, Base64 encoder with gzip, TOTP generator, JSON formatter, and a JSONPath and XPath tester.",
 });
@@ -23,7 +23,7 @@ export default function HomePage() {
           servers.
         </p>
         <p className="mt-3 max-w-3xl text-gray-600 dark:text-gray-400">
-          DebugTools is a small set of utilities for everyday debugging:
+          DebugPad is a small set of utilities for everyday debugging:
           decode a JWT, encode or decode Base64 with optional gzip, generate
           TOTP codes from a secret, format and validate JSON, and test
           JSONPath or XPath queries. Each tool has a guide that explains how
@@ -79,7 +79,7 @@ export default function HomePage() {
                   href="/how-it-works"
                   className="text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
                 >
-                  How DebugTools works
+                  How DebugPad works
                 </Link>
               </li>
             </ul>

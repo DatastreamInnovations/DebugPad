@@ -10,9 +10,9 @@ import {
 import { RelatedTools } from "@/components/RelatedTools";
 
 const PATH = "/how-it-works";
-const HEADLINE = "How DebugTools Works";
+const HEADLINE = "How DebugPad Works";
 const DESCRIPTION =
-  "How DebugTools works: free developer tools that process your input locally in the browser, without a server round-trip for processing.";
+  "How DebugPad works: free developer tools that process your input locally in the browser, without a server round-trip for processing.";
 
 export const metadata = buildMetadata(PATH, {
   title: HEADLINE,
@@ -32,10 +32,10 @@ export default function HowItWorksPage() {
       article={{ path: PATH, headline: HEADLINE, description: DESCRIPTION }}
     >
         <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-          How DebugTools Works
+          How DebugPad Works
         </h1>
         <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
-          DebugTools is a collection of free, browser-based developer utilities.
+          DebugPad is a collection of free, browser-based developer utilities.
           Every tool on this site is designed to process your input locally on
           your device — not on our servers. Here is how that works and why it
           matters.
@@ -58,7 +58,7 @@ export default function HowItWorksPage() {
         {/* ---------------------------------------------------------- */}
         <GuideSection title="What this site offers">
           <p>
-            DebugTools provides a growing set of utilities that developers,
+            DebugPad provides a growing set of utilities that developers,
             support engineers, and technical teams reach for during everyday
             debugging work:
           </p>
@@ -141,7 +141,7 @@ export default function HowItWorksPage() {
         {/* ---------------------------------------------------------- */}
         <GuideSection title="How the tools work in the browser">
           <p>
-            When you use a tool on DebugTools, the processing happens inside
+            When you use a tool on DebugPad, the processing happens inside
             your browser using JavaScript. Your input is processed locally on
             your device and is not sent to our servers as part of normal tool
             usage.
@@ -216,7 +216,7 @@ export default function HowItWorksPage() {
             </UseCaseItem>
             <UseCaseItem title="Customer support triage">
               Support teams often receive encoded or structured data from
-              customers. DebugTools lets non-developers decode and inspect that
+              customers. DebugPad lets non-developers decode and inspect that
               data quickly without needing a CLI or a developer&apos;s help.
             </UseCaseItem>
             <UseCaseItem title="Incident response">
@@ -270,7 +270,7 @@ export default function HowItWorksPage() {
             follow those guidelines.
           </p>
           <p>
-            DebugTools does not claim that local processing makes it safe for
+            DebugPad does not claim that local processing makes it safe for
             all data in all circumstances. It is one layer of reduced exposure
             — not a replacement for proper data handling practices.
           </p>
@@ -279,7 +279,7 @@ export default function HowItWorksPage() {
         {/* ---------------------------------------------------------- */}
         <GuideSection title="Why these specific tools?">
           <p>
-            The tools on DebugTools target operations that developers perform
+            The tools on DebugPad target operations that developers perform
             frequently during debugging and that are well-suited to
             browser-based processing:
           </p>
@@ -347,7 +347,7 @@ export default function HowItWorksPage() {
             your input. The source code is also available for inspection.
           </GuideFAQ>
           <GuideFAQ question="What browsers are supported?">
-            DebugTools works in all modern browsers (Chrome, Firefox, Safari,
+            DebugPad works in all modern browsers (Chrome, Firefox, Safari,
             Edge). The tools use standard Web APIs that are widely supported.
           </GuideFAQ>
         </GuideSection>

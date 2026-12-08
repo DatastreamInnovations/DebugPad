@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-const SITE_NAME = "DebugTools";
+const SITE_NAME = "DebugPad";
 // Single source for canonical URLs, the sitemap, Open Graph and JSON-LD.
-// Change this one value when a custom domain is attached.
-const SITE_URL = "https://debug-tools-8ms.pages.dev";
+// Change this one value if the site moves to another domain.
+const SITE_URL = "https://debugpad.dev";
 const SITE_DESCRIPTION =
   "Free, fast, client-side developer tools. No tracking, no data sent to servers.";
 /** Neutral summary for structured data and the web manifest. */
