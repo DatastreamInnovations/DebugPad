@@ -13,7 +13,7 @@ const tool = getToolBySlug("jwt")!;
 const PATH = "/tools/jwt/how-it-works";
 const HEADLINE = "How the JWT Inspector Works";
 const DESCRIPTION =
-  "How the DebugTools JWT Inspector decodes JSON Web Tokens in your browser, which claims it displays, and how decoding differs from verifying.";
+  "How the DebugPad JWT Inspector decodes JSON Web Tokens in your browser, which claims it displays, and how decoding differs from verifying.";
 
 export const metadata = buildMetadata(PATH, {
   title: HEADLINE,
@@ -308,7 +308,7 @@ export default function JwtHowItWorksPage() {
         primaryHref="/tools/jwt"
         primaryLabel="Open the JWT Inspector"
         secondaryHref="/how-it-works"
-        secondaryLabel="How DebugTools works"
+        secondaryLabel="How DebugPad works"
       />
     </GuideArticle>
   );

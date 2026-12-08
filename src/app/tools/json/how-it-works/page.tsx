@@ -13,7 +13,7 @@ const tool = getToolBySlug("json")!;
 const PATH = "/tools/json/how-it-works";
 const HEADLINE = "How the JSON Formatter & Validator Works";
 const DESCRIPTION =
-  "Learn how the DebugTools JSON Formatter & Validator works, how JSON parsing and error reporting work, and why input is processed locally in your browser.";
+  "Learn how the DebugPad JSON Formatter & Validator works, how JSON parsing and error reporting work, and why input is processed locally in your browser.";
 
 export const metadata = buildMetadata(PATH, {
   title: HEADLINE,
@@ -232,7 +232,7 @@ export default function JsonHowItWorksPage() {
         primaryHref="/tools/json"
         primaryLabel="Open the JSON Tool"
         secondaryHref="/how-it-works"
-        secondaryLabel="How DebugTools works"
+        secondaryLabel="How DebugPad works"
       />
     </GuideArticle>
   );

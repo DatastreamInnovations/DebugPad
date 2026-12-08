@@ -3,7 +3,7 @@ import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata("/privacy", {
   title: "Privacy Policy",
-  description: "DebugTools privacy policy.",
+  description: "DebugPad privacy policy.",
 });
 
 export default function PrivacyPage() {
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
           locally and never leaves your device.
         </p>
         <p>
-          DebugTools uses{" "}
+          DebugPad uses{" "}
           <a
             href="https://umami.is"
             target="_blank"

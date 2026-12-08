@@ -3,7 +3,7 @@ import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata("/contact", {
   title: "Contact",
-  description: "Get in touch with the DebugTools team.",
+  description: "Get in touch with the DebugPad team.",
 });
 
 export default function ContactPage() {

@@ -15,7 +15,7 @@ import { analytics } from "@/lib/analytics";
 type Mode = "base64" | "base64-gzip";
 type Direction = "encode" | "decode";
 
-const SAMPLE_TEXT = "Hello, World! \u{1F30D} \u{2014} DebugTools";
+const SAMPLE_TEXT = "Hello, World! \u{1F30D} \u{2014} DebugPad";
 
 function compute(input: string, mode: Mode, direction: Direction): Result {
   if (!input) return { ok: true, data: "" };

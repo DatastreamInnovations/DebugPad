@@ -10,7 +10,7 @@ import { analytics } from "@/lib/analytics";
 
 const SAMPLE_JSON = `{
   "store": {
-    "name": "DebugTools Books",
+    "name": "DebugPad Books",
     "books": [
       { "title": "The Art of Debugging", "author": "Alice", "year": 2020, "price": 29.99 },
       { "title": "Clean Code", "author": "Bob", "year": 2008, "price": 34.99 },
@@ -22,7 +22,7 @@ const SAMPLE_JSON = `{
 
 const SAMPLE_XML = `<?xml version="1.0" encoding="UTF-8"?>
 <store>
-  <name>DebugTools Books</name>
+  <name>DebugPad Books</name>
   <books>
     <book id="1" year="2020">
       <title>The Art of Debugging</title>

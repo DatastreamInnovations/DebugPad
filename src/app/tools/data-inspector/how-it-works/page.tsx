@@ -13,7 +13,7 @@ const tool = getToolBySlug("data-inspector")!;
 const PATH = "/tools/data-inspector/how-it-works";
 const HEADLINE = "How the JSON / XML Inspector Works";
 const DESCRIPTION =
-  "Learn how the DebugTools JSON / XML Inspector works, how JSONPath and XPath queries run in your browser, and why documents are processed locally.";
+  "Learn how the DebugPad JSON / XML Inspector works, how JSONPath and XPath queries run in your browser, and why documents are processed locally.";
 
 export const metadata = buildMetadata(PATH, {
   title: HEADLINE,
@@ -289,7 +289,7 @@ export default function DataInspectorHowItWorksPage() {
         primaryHref="/tools/data-inspector"
         primaryLabel="Open the Data Inspector"
         secondaryHref="/how-it-works"
-        secondaryLabel="How DebugTools works"
+        secondaryLabel="How DebugPad works"
       />
     </GuideArticle>
   );

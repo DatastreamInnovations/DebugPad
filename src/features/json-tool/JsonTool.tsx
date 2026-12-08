@@ -9,7 +9,7 @@ import { analytics } from "@/lib/analytics";
 
 const SAMPLE_JSON = `{
   "store": {
-    "name": "DebugTools Books",
+    "name": "DebugPad Books",
     "books": [
       { "title": "The Art of Debugging", "author": "Alice", "year": 2020, "price": 29.99 },
       { "title": "Clean Code", "author": "Bob", "year": 2008, "price": 34.99 }
