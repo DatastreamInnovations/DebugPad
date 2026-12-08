@@ -5,7 +5,7 @@ const SITE_NAME = "DebugPad";
 // Change this one value if the site moves to another domain.
 const SITE_URL = "https://debugpad.dev";
 const SITE_DESCRIPTION =
-  "Free, fast, client-side developer tools. No tracking, no data sent to servers.";
+  "Free, fast, client-side developer tools. No ads, no cookies; your input stays in your browser.";
 /** Neutral summary for structured data and the web manifest. */
 const SITE_SUMMARY = "Free developer tools that run in your browser.";
 const OG_IMAGE = "/og.png";

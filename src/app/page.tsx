@@ -19,8 +19,8 @@ export default function HomePage() {
           Free browser-based developer tools
         </h1>
         <p className="mt-3 text-lg text-gray-600 dark:text-gray-400">
-          Free, fast, client-side developer tools. No tracking, no data sent to
-          servers.
+          Free, fast, client-side developer tools. No ads, no cookies; your
+          input stays in your browser.
         </p>
         <p className="mt-3 max-w-3xl text-gray-600 dark:text-gray-400">
           DebugPad is a small set of utilities for everyday debugging:
