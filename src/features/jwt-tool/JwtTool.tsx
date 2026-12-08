@@ -14,6 +14,7 @@ import { formatLossless } from "@/features/json-tool/engine";
 import { CopyButton, ToolBtn, ToolNotice, ToolStatus, ToolTextarea } from "@/components/tool-ui";
 import { announce } from "@/components/LiveAnnouncer";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useHandoff } from "@/hooks/useHandoff";
 import { useNowSeconds } from "@/hooks/useNowSeconds";
 import { analytics } from "@/lib/analytics";
 
@@ -40,6 +41,9 @@ const STATUS_ID = "jwt-status";
 export function JwtTool() {
   const [input, setInput] = useState("");
   const debouncedInput = useDebouncedValue(input, 500);
+
+  // A token pasted on the home page arrives here already filled in.
+  useHandoff("jwt", (handoff) => setInput(handoff.text));
 
   const result: ParseResult | null = input.trim()
     ? parseJwt(input)

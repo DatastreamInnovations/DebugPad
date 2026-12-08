@@ -16,7 +16,9 @@ import {
   ToolTextarea,
   ToolWorkspace,
 } from "@/components/tool-ui";
+import { NextHop } from "@/components/NextHop";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useHandoff } from "@/hooks/useHandoff";
 import { analytics } from "@/lib/analytics";
 
 type Mode = "base64" | "base64-gzip";
@@ -62,6 +64,14 @@ export function Base64Tool() {
   const [mode, setMode] = useState<Mode>("base64");
   const [direction, setDirection] = useState<Direction>("encode");
   const debouncedInput = useDebouncedValue(input, 500);
+
+  // Text handed over from the home page: encoded data is decoded, and
+  // plain text is encoded.
+  useHandoff("base64", (handoff) => {
+    setInput(handoff.text);
+    setMode(handoff.kind === "base64-gzip" ? "base64-gzip" : "base64");
+    setDirection(handoff.kind === "text" ? "encode" : "decode");
+  });
 
   const result = compute(input, mode, direction);
   const output = result.ok ? result.data : "";
@@ -164,6 +174,9 @@ export function Base64Tool() {
           />
         }
       />
+
+      {/* Decoded data is often another format in turn: offer the next step. */}
+      {direction === "decode" && output && <NextHop text={output} exclude="base64" />}
     </div>
   );
 }

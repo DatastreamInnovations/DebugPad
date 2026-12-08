@@ -235,3 +235,69 @@ test("tool pages still emit breadcrumb and FAQ structured data", async ({ page }
     .evaluateAll((nodes) => nodes.map((n) => JSON.parse(n.textContent ?? "{}")["@type"]));
   expect(types).toEqual(expect.arrayContaining(["BreadcrumbList", "FAQPage"]));
 });
+
+test.describe("paste anything", () => {
+  const JWT =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTQyIiwiZXhwIjo5OTk5OTk5OTk5fQ.c2ln";
+
+  test("a pasted JWT is detected and opened only on request, never via the URL", async ({ page }) => {
+    await page.goto("/");
+    const box = page.getByLabel(/^Paste a JWT/);
+    await box.fill(JWT);
+    await expect(page.locator("#paste-status")).toHaveText("Detected: a JWT.");
+    await expect(page).toHaveURL(/\/$/);
+
+    await page.getByRole("button", { name: "Open in JWT Inspector" }).click();
+    await expect(page).toHaveURL(/\/tools\/jwt$/);
+    await expect(page.getByLabel("JWT Token")).toHaveValue(JWT);
+    await expect(page.getByRole("heading", { name: "Payload" })).toBeVisible();
+
+    // Consumed: nothing left in storage, and a reload starts empty.
+    expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+    await page.reload();
+    await expect(page.getByLabel("JWT Token")).toHaveValue("");
+  });
+
+  test("gzipped Base64 reaches the JSON tool in two clicks", async ({ page }) => {
+    // gzip of {"hello":"world","n":12345678901234567890}
+    const encoded = await page.evaluate(async () => {
+      const stream = new Blob(['{"hello":"world","n":12345678901234567890}'])
+        .stream()
+        .pipeThrough(new CompressionStream("gzip"));
+      const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+      return btoa(String.fromCharCode(...bytes));
+    });
+
+    await page.goto("/");
+    await page.getByLabel(/^Paste a JWT/).fill(encoded);
+    await expect(page.locator("#paste-status")).toContainText("gzip-compressed Base64");
+    await page.getByRole("button", { name: "Open in Base64 Encode/Decode" }).click();
+
+    await expect(page).toHaveURL(/\/tools\/base64$/);
+    await expect(page.getByLabel("Output", { exact: true })).toHaveValue(/"hello":"world"/);
+    await expect(page.getByText("The output looks like JSON.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Open in JSON Formatter & Validator" }).click();
+    await expect(page).toHaveURL(/\/tools\/json$/);
+    await expect(page.locator("#json-status")).toContainText("Valid JSON");
+    await expect(page.getByLabel("Output", { exact: true })).toContainText("12345678901234567890");
+  });
+
+  test("an ambiguous word is offered as a choice, with distinct button names", async ({ page }) => {
+    await page.goto("/");
+    await page.getByLabel(/^Paste a JWT/).fill("password");
+    await expect(page.locator("#paste-status")).toContainText("could be Base64, or plain text");
+    await expect(page.getByRole("button", { name: "Open in Base64 Encode/Decode" })).toBeVisible();
+    await page.getByRole("button", { name: "Encode with Base64 Encode/Decode" }).click();
+    await expect(page.getByLabel("Input", { exact: true })).toHaveValue("password");
+    await expect(page.getByRole("button", { name: "Encode" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("XML opens the Inspector in XML mode", async ({ page }) => {
+    await page.goto("/");
+    await page.getByLabel(/^Paste a JWT/).fill("<a><b>1</b></a>");
+    await page.getByRole("button", { name: "Open in JSON / XML Inspector" }).click();
+    await expect(page.getByLabel("XML Input")).toHaveValue("<a><b>1</b></a>");
+    await expect(page.locator("#inspector-status")).toContainText("Valid XML");
+  });
+});

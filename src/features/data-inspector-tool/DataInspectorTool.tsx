@@ -18,6 +18,7 @@ import {
   TOOL_INPUT_CLASS,
   TOOL_LABEL_CLASS,
 } from "@/components/tool-ui";
+import { useHandoff } from "@/hooks/useHandoff";
 import { analytics } from "@/lib/analytics";
 
 const SAMPLE_JSON = `{
@@ -192,6 +193,14 @@ export function DataInspectorTool({
     const timer = setTimeout(autoRun, AUTO_RUN_DELAY_MS);
     return () => clearTimeout(timer);
   }, [input]);
+
+  // A document handed over from the home page or another tool arrives checked.
+  useHandoff(variant === "json" ? "json" : "data-inspector", (handoff) => {
+    const nextMode: DataMode = handoff.kind === "xml" && modes.includes("xml") ? "xml" : "json";
+    setMode(nextMode);
+    setInput(handoff.text);
+    evaluate(handoff.text, outputKind, nextMode);
+  });
 
   function handleInputChange(value: string) {
     setInput(value);

@@ -33,6 +33,7 @@ import {
   TOOL_LEGEND_CLASS,
 } from "@/components/tool-ui";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useHandoff } from "@/hooks/useHandoff";
 import { useNowSeconds } from "@/hooks/useNowSeconds";
 import { analytics } from "@/lib/analytics";
 
@@ -296,6 +297,11 @@ export function TotpTool() {
     setAccount(parsed.data.account || "user");
     return true;
   }
+
+  // An otpauth:// URI pasted on the home page arrives here already imported.
+  useHandoff("totp", (handoff) => {
+    if (!importUri(handoff.text)) setSecret(handoff.text);
+  });
 
   function handleGenerate() {
     analytics.track("totp_generate_secret");

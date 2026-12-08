@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
+import { PasteBox } from "@/components/PasteBox";
 import { getFeaturedTools } from "@/lib/tools/registry";
 import { buildMetadata } from "@/lib/seo";
 
@@ -30,6 +31,8 @@ export default function HomePage() {
           it works.
         </p>
       </div>
+
+      <PasteBox />
 
       {featured.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

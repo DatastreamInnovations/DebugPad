@@ -1,8 +1,20 @@
+/** Kinds of pasted content the site can recognise. See @/lib/detect. */
+export type ContentKind =
+  | "jwt"
+  | "otpauth"
+  | "json"
+  | "xml"
+  | "base64"
+  | "base64-gzip"
+  | "text";
+
 export interface ToolMeta {
   slug: string;
   name: string;
   /** Compact label for tight spaces such as the header tool switcher. */
   shortName: string;
+  /** Content this tool can open, most natural fit first. */
+  accepts: ContentKind[];
   description: string;
   category: string;
   tags: string[];
@@ -21,6 +33,7 @@ export const tools: ToolMeta[] = [
     slug: "base64",
     name: "Base64 Encode/Decode",
     shortName: "Base64",
+    accepts: ["base64", "base64-gzip", "text"],
     description:
       "Encode and decode Base64 strings, with optional gzip compression. Supports UTF-8.",
     category: "Encoding",
@@ -36,6 +49,7 @@ export const tools: ToolMeta[] = [
     slug: "jwt",
     name: "JWT Inspector",
     shortName: "JWT",
+    accepts: ["jwt"],
     description:
       "Decode and inspect JSON Web Tokens. View header, payload, and claims with human-readable timestamps.",
     category: "Auth",
@@ -51,6 +65,7 @@ export const tools: ToolMeta[] = [
     slug: "totp",
     name: "TOTP Generator",
     shortName: "TOTP",
+    accepts: ["otpauth"],
     description:
       "Generate time-based one-time passwords from a secret. Configure digits, period, and algorithm, and check adjacent time windows.",
     category: "Auth",
@@ -65,6 +80,7 @@ export const tools: ToolMeta[] = [
     slug: "data-inspector",
     name: "JSON / XML Inspector",
     shortName: "Inspector",
+    accepts: ["json", "xml"],
     description:
       "Run JSONPath or XPath queries against JSON and XML documents. Also formats, minifies, and validates both in the browser.",
     category: "Data",
@@ -80,6 +96,7 @@ export const tools: ToolMeta[] = [
     slug: "json",
     name: "JSON Formatter & Validator",
     shortName: "JSON",
+    accepts: ["json"],
     description:
       "Validate, pretty-print, and minify JSON with friendly error messages. Runs entirely in the browser.",
     category: "Data",
@@ -106,6 +123,21 @@ export function getFeaturedTools(): ToolMeta[] {
 /** Tools that have a page: everything except "coming-soon" entries. */
 export function getLiveTools(): ToolMeta[] {
   return tools.filter((t) => t.status !== "coming-soon");
+}
+
+/**
+ * Live tools that can open the given kind of content. A tool that lists the
+ * kind first comes before one that merely also handles it; among equals,
+ * the more specialised tool (fewer kinds) wins.
+ */
+export function getToolsAccepting(kind: ContentKind): ToolMeta[] {
+  return getLiveTools()
+    .filter((t) => t.accepts.includes(kind))
+    .sort(
+      (a, b) =>
+        a.accepts.indexOf(kind) - b.accepts.indexOf(kind) ||
+        a.accepts.length - b.accepts.length,
+    );
 }
 
 /** Look up a single tool by slug. */
