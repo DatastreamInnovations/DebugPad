@@ -28,7 +28,7 @@ export function PasteBox() {
         label="Paste a JWT, JSON, XML, Base64 or an otpauth:// URI"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Paste here and pick a tool\u2026"
+        placeholder="Paste here and pick a tool…"
         rows={4}
         describedBy={STATUS_ID}
       />

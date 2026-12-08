@@ -301,3 +301,25 @@ test.describe("paste anything", () => {
     await expect(page.locator("#inspector-status")).toContainText("Valid XML");
   });
 });
+
+// A JSX string attribute does not process JS escapes, so "…" written
+// there reaches the user as six literal characters. This has happened three
+// times; check what is actually rendered.
+for (const path of PAGES) {
+  test(`${path} shows no literal escape sequence`, async ({ page }) => {
+    await page.goto(path);
+    const leaked = await page.evaluate(() => {
+      const escape = /\\u[0-9a-fA-F]{4}|\\n|\\t/;
+      const attributes = ["placeholder", "aria-label", "title", "alt"];
+      const fromAttributes = [...document.querySelectorAll("body *")].flatMap((el) =>
+        attributes.map((name) => el.getAttribute(name) ?? "").filter((value) => escape.test(value)),
+      );
+      // Code samples in guides may show escapes on purpose.
+      const prose = document.body.cloneNode(true) as HTMLElement;
+      prose.querySelectorAll("code, pre, script, textarea").forEach((el) => el.remove());
+      const fromText = (prose.textContent ?? "").match(escape) ?? [];
+      return [...fromAttributes, ...fromText];
+    });
+    expect(leaked).toEqual([]);
+  });
+}
