@@ -79,6 +79,19 @@ export default function HowItWorksPage() {
               </Link>
             </li>
             <li>
+              <Link href="/tools/totp" className="text-blue-600 underline">
+                TOTP Generator
+              </Link>{" "}
+              — generate time-based one-time passwords from a secret, with
+              configurable digits, period, and algorithm.{" "}
+              <Link
+                href="/tools/totp/how-it-works"
+                className="text-blue-600 underline"
+              >
+                Learn more &rarr;
+              </Link>
+            </li>
+            <li>
               <Link
                 href="/tools/data-inspector"
                 className="text-blue-600 underline"
@@ -270,6 +283,11 @@ export default function HowItWorksPage() {
               <strong>JWT</strong> — JSON Web Tokens are used in nearly every
               modern authentication system. Decoding them is a read-only
               operation that can be done entirely in the browser.
+            </li>
+            <li>
+              <strong>TOTP</strong> — one-time passwords are an HMAC over the
+              current time. Browsers provide HMAC natively, so codes can be
+              computed without a server.
             </li>
             <li>
               <strong>JSON / XML</strong> — structured data formats that appear

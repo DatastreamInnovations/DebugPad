@@ -30,6 +30,16 @@ export const tools: ToolMeta[] = [
     status: "stable",
   },
   {
+    slug: "totp",
+    name: "TOTP Generator",
+    description:
+      "Generate time-based one-time passwords from a secret. Configure digits, period, and algorithm, and check adjacent time windows.",
+    category: "Auth",
+    tags: ["totp", "otp", "2fa", "authentication", "token", "hmac"],
+    featured: true,
+    status: "stable",
+  },
+  {
     slug: "data-inspector",
     name: "JSON / XML Inspector",
     description:
