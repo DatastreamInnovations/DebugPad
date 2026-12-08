@@ -245,6 +245,13 @@ export default function JwtHowItWorksPage() {
             work.
           </li>
         </ul>
+        <p>
+          Debugging two-factor login in the same flow? The{" "}
+          <Link href="/tools/totp" className="text-blue-600 underline dark:text-blue-400">
+            TOTP Generator
+          </Link>{" "}
+          computes one-time passwords from a test secret.
+        </p>
       </GuideSection>
 
       <GuideSection title="Frequently asked questions">
