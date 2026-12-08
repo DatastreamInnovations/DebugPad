@@ -45,3 +45,7 @@ override.tf.json
 *_override.tf.json
 
 .playwright-mcp
+
+# playwright
+/test-results/
+/playwright-report/

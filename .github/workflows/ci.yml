@@ -21,7 +21,7 @@ jobs:
   ci:
     name: Lint / Typecheck / Test / Build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -47,3 +47,11 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # Real-browser accessibility checks (axe, reflow, focus, forced
+      # colours) against the static export built above.
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Accessibility tests
+        run: npm run test:e2e

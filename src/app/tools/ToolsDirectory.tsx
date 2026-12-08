@@ -86,6 +86,13 @@ export function ToolsDirectory({ tools, categories }: ToolsDirectoryProps) {
         </fieldset>
       </div>
 
+      {/* Announces the effect of typing or filtering; the cards update silently. */}
+      <p role="status" className="sr-only">
+        {filtered.length === tools.length
+          ? `Showing all ${tools.length} tools`
+          : `Showing ${filtered.length} of ${tools.length} tools`}
+      </p>
+
       {/* Results */}
       {filtered.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

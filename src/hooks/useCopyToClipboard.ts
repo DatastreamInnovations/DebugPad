@@ -1,28 +1,43 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+export type CopyState = "idle" | "copied" | "failed";
+
+const RESET_DELAY_MS = 1500;
 
 /**
- * Returns `[copiedKey, copy]`.
- * - `copiedKey` is the label of the most recently copied item (or `null`).
- * - `copy(text, key)` writes `text` to the clipboard and sets `copiedKey`
- *   to `key` for 1.5 s.
+ * Clipboard helper for one copy control.
+ * - `state` is "copied" or "failed" for 1.5 s after an attempt, else "idle".
+ * - `copy(text)` resolves to whether the text reached the clipboard. It can
+ *   fail when the Clipboard API is unavailable (for example outside a secure
+ *   context) or permission is denied, so callers must tell the user.
  */
-export function useCopyToClipboard(): [
-  string | null,
-  (text: string, key: string) => Promise<void>,
-] {
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+export function useCopyToClipboard(): {
+  state: CopyState;
+  copy: (text: string) => Promise<boolean>;
+} {
+  const [state, setState] = useState<CopyState>("idle");
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const copy = useCallback(async (text: string, key: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 1500);
-    } catch {
-      // Clipboard API unavailable (e.g. non-secure context)
-    }
+  useEffect(() => {
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
   }, []);
 
-  return [copiedKey, copy];
+  const copy = useCallback(async (text: string) => {
+    let ok = true;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      ok = false;
+    }
+    setState(ok ? "copied" : "failed");
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setState("idle"), RESET_DELAY_MS);
+    return ok;
+  }, []);
+
+  return { state, copy };
 }

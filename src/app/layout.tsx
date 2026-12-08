@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { LiveAnnouncer } from "@/components/LiveAnnouncer";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 import { JsonLd } from "@/components/JsonLd";
@@ -66,6 +67,7 @@ export default function RootLayout({
           </main>
           <SiteFooter />
         </ThemeProvider>
+        <LiveAnnouncer />
       </body>
     </html>
   );

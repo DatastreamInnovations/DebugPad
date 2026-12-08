@@ -23,4 +23,10 @@
   .dark :focus-visible {
     outline-color: var(--color-blue-400);
   }
+
+  /* Long tokens in inline code (a Base64 segment, a URL) must wrap instead
+     of forcing horizontal scrolling on narrow screens. */
+  code {
+    overflow-wrap: anywhere;
+  }
 }

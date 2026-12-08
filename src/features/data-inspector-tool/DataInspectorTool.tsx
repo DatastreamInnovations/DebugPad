@@ -4,8 +4,15 @@ import { useState } from "react";
 import type { DataMode, FormatResult, QueryResult } from "./types";
 import { validateJson, formatJson, minifyJson, executeJsonPath } from "./json-utils";
 import { validateXml, formatXml, minifyXml, executeXPath } from "./xml-utils";
-import { ToolBtn, ToolToggle, ToolNotice } from "@/components/tool-ui";
-import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
+import {
+  CopyButton,
+  SegmentedControl,
+  ToolBtn,
+  ToolStatus,
+  ToolTextarea,
+  TOOL_INPUT_CLASS,
+  TOOL_LABEL_CLASS,
+} from "@/components/tool-ui";
 import { analytics } from "@/lib/analytics";
 
 const SAMPLE_JSON = `{
@@ -45,6 +52,14 @@ const SAMPLE_XML = `<?xml version="1.0" encoding="UTF-8"?>
 const SAMPLE_JSONPATH = "$.store.books[*].title";
 const SAMPLE_XPATH = "//book/title/text()";
 
+const MODE_OPTIONS = [
+  { value: "json", label: "JSON" },
+  { value: "xml", label: "XML" },
+] as const;
+
+const STATUS_ID = "inspector-status";
+const QUERY_STATUS_ID = "inspector-query-status";
+
 export function DataInspectorTool() {
   const [mode, setMode] = useState<DataMode>("json");
   const [input, setInput] = useState("");
@@ -52,7 +67,14 @@ export function DataInspectorTool() {
   const [output, setOutput] = useState("");
   const [queryResult, setQueryResult] = useState<QueryResult | null>(null);
   const [status, setStatus] = useState<FormatResult | null>(null);
-  const [copiedKey, copy] = useCopyToClipboard();
+  // Bumped on every action so a repeated, identical result is announced again.
+  const [runCount, setRunCount] = useState(0);
+  const [queryRunCount, setQueryRunCount] = useState(0);
+
+  function report(result: FormatResult) {
+    setStatus(result);
+    setRunCount((n) => n + 1);
+  }
 
   function handleModeSwitch(newMode: DataMode) {
     // Re-selecting the active mode must not discard the user's input.
@@ -71,10 +93,10 @@ export function DataInspectorTool() {
     analytics.track("inspector_format", { mode, success: result.ok });
     if (result.ok) {
       setOutput(result.data);
-      setStatus({ ok: true, data: `Valid ${mode.toUpperCase()} \u2014 formatted` });
+      report({ ok: true, data: `Valid ${mode.toUpperCase()} \u2014 formatted` });
     } else {
       setOutput("");
-      setStatus(result);
+      report(result);
     }
     setQueryResult(null);
   }
@@ -84,10 +106,10 @@ export function DataInspectorTool() {
     analytics.track("inspector_minify", { mode, success: result.ok });
     if (result.ok) {
       setOutput(result.data);
-      setStatus({ ok: true, data: `Valid ${mode.toUpperCase()} \u2014 minified` });
+      report({ ok: true, data: `Valid ${mode.toUpperCase()} \u2014 minified` });
     } else {
       setOutput("");
-      setStatus(result);
+      report(result);
     }
     setQueryResult(null);
   }
@@ -95,7 +117,7 @@ export function DataInspectorTool() {
   function handleValidate() {
     const result = mode === "json" ? validateJson(input) : validateXml(input);
     analytics.track("inspector_validate", { mode, success: result.ok });
-    setStatus(result);
+    report(result);
     setOutput("");
     setQueryResult(null);
   }
@@ -111,6 +133,7 @@ export function DataInspectorTool() {
       ...(result.ok ? { match_count: result.count } : {}),
     });
     setQueryResult(result);
+    setQueryRunCount((n) => n + 1);
     setOutput("");
     setStatus(null);
   }
@@ -135,54 +158,43 @@ export function DataInspectorTool() {
   const hasInput = input.trim().length > 0;
   const hasQuery = query.trim().length > 0;
   const hasOutput = output.length > 0;
+  const hasError = status !== null && !status.ok;
+  const queryFailed = queryResult !== null && !queryResult.ok;
 
   return (
     <div className="space-y-6">
       {/* Mode selector */}
-      <fieldset>
-        <legend className="mb-1.5 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
-          Mode
-        </legend>
-        <div
-          className="inline-flex rounded-md border border-gray-500 dark:border-gray-500"
-          role="group"
-        >
-          <ToolToggle active={mode === "json"} onClick={() => handleModeSwitch("json")}>
-            JSON
-          </ToolToggle>
-          <ToolToggle active={mode === "xml"} onClick={() => handleModeSwitch("xml")} divider>
-            XML
-          </ToolToggle>
-        </div>
-      </fieldset>
+      <SegmentedControl
+        legend="Mode"
+        value={mode}
+        onChange={handleModeSwitch}
+        options={MODE_OPTIONS}
+      />
 
       {/* Input */}
-      <div>
-        <div className="mb-1.5 flex items-center justify-between">
-          <label htmlFor="di-input" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            {mode === "json" ? "JSON" : "XML"} Input
-          </label>
-          <div className="flex gap-2">
-            <ToolBtn onClick={() => { analytics.track("inspector_copy", { section: "input" }); copy(input, "input"); }} disabled={!hasInput}>
-              {copiedKey === "input" ? "Copied!" : "Copy"}
-            </ToolBtn>
+      <ToolTextarea
+        id="di-input"
+        label={`${mode === "json" ? "JSON" : "XML"} Input`}
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        placeholder={mode === "json" ? "Paste JSON here\u2026" : "Paste XML here\u2026"}
+        rows={8}
+        invalid={hasError}
+        describedBy={STATUS_ID}
+        actions={
+          <>
+            <CopyButton
+              label="Copy input"
+              getText={() => input}
+              onClick={() => analytics.track("inspector_copy", { section: "input" })}
+              disabled={!hasInput}
+            />
             <ToolBtn onClick={handleClear} disabled={!hasInput && !hasOutput}>
               Clear
             </ToolBtn>
-          </div>
-        </div>
-        <textarea
-          id="di-input"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder={mode === "json" ? "Paste JSON here\u2026" : "Paste XML here\u2026"}
-          rows={8}
-          spellCheck={false}
-          autoCapitalize="off"
-          autoCorrect="off"
-          className="w-full resize-y rounded-md border border-gray-500 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400"
-        />
-      </div>
+          </>
+        }
+      />
 
       {/* Action buttons */}
       <div className="flex flex-wrap gap-2">
@@ -195,7 +207,7 @@ export function DataInspectorTool() {
       {/* Query input */}
       <div>
         <div className="mb-1.5 flex items-center justify-between">
-          <label htmlFor="di-query" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+          <label htmlFor="di-query" className={TOOL_LABEL_CLASS}>
             {mode === "json" ? "JSONPath" : "XPath"} Expression
           </label>
           <ToolBtn onClick={handleRunQuery} disabled={!hasInput || !hasQuery}>
@@ -222,42 +234,42 @@ export function DataInspectorTool() {
           spellCheck={false}
           autoCapitalize="off"
           autoCorrect="off"
-          className="w-full rounded-md border border-gray-500 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400"
+          aria-invalid={queryFailed ? true : undefined}
+          aria-describedby={QUERY_STATUS_ID}
+          className={TOOL_INPUT_CLASS}
         />
       </div>
 
       {/* Status message */}
-      {status && (
-        <ToolNotice variant={status.ok ? "success" : "error"}>
-          {status.ok ? status.data : status.error}
-        </ToolNotice>
-      )}
+      <ToolStatus
+        id={STATUS_ID}
+        variant={status?.ok ? "success" : "error"}
+        announceKey={runCount}
+      >
+        {status && (status.ok ? status.data : status.error)}
+      </ToolStatus>
 
       {/* Output */}
       {hasOutput && (
-        <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor="di-output" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Output
-            </label>
-            <ToolBtn onClick={() => { analytics.track("inspector_copy", { section: "output" }); copy(output, "output"); }}>
-              {copiedKey === "output" ? "Copied!" : "Copy"}
-            </ToolBtn>
-          </div>
-          <textarea
-            id="di-output"
-            value={output}
-            readOnly
-            aria-readonly="true"
-            rows={8}
-            className="w-full resize-y rounded-md border border-gray-500 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-100"
-          />
-        </div>
+        <ToolTextarea
+          id="di-output"
+          label="Output"
+          value={output}
+          readOnly
+          rows={8}
+          actions={
+            <CopyButton
+              label="Copy output"
+              getText={() => output}
+              onClick={() => analytics.track("inspector_copy", { section: "output" })}
+            />
+          }
+        />
       )}
 
       {/* Query results */}
-      {queryResult && (
-        <div>
+      <div>
+        {queryResult && (
           <div className="mb-1.5 flex items-center justify-between">
             <h2 className="text-sm font-medium text-gray-700 dark:text-gray-300">
               Query Results
@@ -268,38 +280,39 @@ export function DataInspectorTool() {
               )}
             </h2>
             {queryResult.ok && queryResult.results.length > 0 && (
-              <ToolBtn
-                onClick={() => {
-                  analytics.track("inspector_copy", { section: "query" });
-                  copy(queryResult.results.join("\n"), "query");
-                }}
-              >
-                {copiedKey === "query" ? "Copied!" : "Copy"}
-              </ToolBtn>
+              <CopyButton
+                label="Copy query results"
+                getText={() => queryResult.results.join("\n")}
+                onClick={() => analytics.track("inspector_copy", { section: "query" })}
+              />
             )}
           </div>
-          {queryResult.ok ? (
-            queryResult.results.length > 0 ? (
-              <ul className="space-y-1">
-                {queryResult.results.map((r, i) => (
-                  <li
-                    key={i}
-                    className="overflow-x-auto rounded-md border border-gray-200 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
-                  >
-                    <pre className="whitespace-pre-wrap">{r}</pre>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <ToolNotice variant="info">
-                No matches found. Check your {mode === "json" ? "JSONPath" : "XPath"} expression and try again.
-              </ToolNotice>
-            )
-          ) : (
-            <ToolNotice variant="error">{queryResult.error}</ToolNotice>
-          )}
-        </div>
-      )}
+        )}
+        {queryResult?.ok && queryResult.results.length > 0 && (
+          <ul className="space-y-1">
+            {queryResult.results.map((r, i) => (
+              <li
+                key={i}
+                className="overflow-x-auto rounded-md border border-gray-200 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+              >
+                <pre className="whitespace-pre-wrap">{r}</pre>
+              </li>
+            ))}
+          </ul>
+        )}
+        {/* Mounted even without a result so query errors and "no matches" are announced. */}
+        <ToolStatus
+          id={QUERY_STATUS_ID}
+          variant={queryFailed ? "error" : "info"}
+          announceKey={queryRunCount}
+        >
+          {queryResult &&
+            (queryResult.ok
+              ? queryResult.results.length === 0 &&
+                `No matches found. Check your ${mode === "json" ? "JSONPath" : "XPath"} expression and try again.`
+              : queryResult.error)}
+        </ToolStatus>
+      </div>
     </div>
   );
 }

@@ -8,12 +8,30 @@ import {
   base64DecodeThenGunzipUtf8,
   type Result,
 } from "./lib";
-import { ToolBtn, ToolToggle, ToolNotice } from "@/components/tool-ui";
-import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
+import {
+  CopyButton,
+  SegmentedControl,
+  ToolBtn,
+  ToolStatus,
+  ToolTextarea,
+} from "@/components/tool-ui";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { analytics } from "@/lib/analytics";
 
 type Mode = "base64" | "base64-gzip";
 type Direction = "encode" | "decode";
+
+const MODE_OPTIONS = [
+  { value: "base64", label: "Base64" },
+  { value: "base64-gzip", label: "Base64 + Gzip" },
+] as const satisfies readonly { value: Mode; label: string }[];
+
+const DIRECTION_OPTIONS = [
+  { value: "encode", label: "Encode" },
+  { value: "decode", label: "Decode" },
+] as const satisfies readonly { value: Direction; label: string }[];
+
+const STATUS_ID = "base64-status";
 
 const SAMPLE_TEXT = "Hello, World! \u{1F30D} \u{2014} DebugPad";
 
@@ -42,11 +60,13 @@ export function Base64Tool() {
   const [input, setInput] = useState("");
   const [mode, setMode] = useState<Mode>("base64");
   const [direction, setDirection] = useState<Direction>("encode");
-  const [copiedKey, copy] = useCopyToClipboard();
+  const debouncedInput = useDebouncedValue(input, 500);
 
   const result = compute(input, mode, direction);
   const output = result.ok ? result.data : "";
   const error = result.ok ? null : result.error;
+  // Hold the error back until typing pauses, so it is not announced per keystroke.
+  const settledError = debouncedInput === input ? error : null;
 
   function handleSwap() {
     if (!result.ok || !result.data) return;
@@ -59,92 +79,49 @@ export function Base64Tool() {
     <div className="space-y-6">
       {/* Mode + Direction */}
       <div className="flex flex-wrap gap-4">
-        <fieldset>
-          <legend className="mb-1.5 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
-            Mode
-          </legend>
-          <div
-            className="inline-flex rounded-md border border-gray-500 dark:border-gray-500"
-            role="group"
-          >
-            <ToolToggle
-              active={mode === "base64"}
-              onClick={() => { analytics.track("base64_mode_switch", { mode: "base64" }); setMode("base64"); }}
-            >
-              Base64
-            </ToolToggle>
-            <ToolToggle
-              active={mode === "base64-gzip"}
-              onClick={() => { analytics.track("base64_mode_switch", { mode: "base64-gzip" }); setMode("base64-gzip"); }}
-              divider
-            >
-              Base64 + Gzip
-            </ToolToggle>
-          </div>
-        </fieldset>
+        <SegmentedControl
+          legend="Mode"
+          value={mode}
+          onChange={(next) => { analytics.track("base64_mode_switch", { mode: next }); setMode(next); }}
+          options={MODE_OPTIONS}
+        />
 
-        <fieldset>
-          <legend className="mb-1.5 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
-            Direction
-          </legend>
-          <div
-            className="inline-flex rounded-md border border-gray-500 dark:border-gray-500"
-            role="group"
-          >
-            <ToolToggle
-              active={direction === "encode"}
-              onClick={() => { analytics.track("base64_direction", { direction: "encode" }); setDirection("encode"); }}
-            >
-              Encode
-            </ToolToggle>
-            <ToolToggle
-              active={direction === "decode"}
-              onClick={() => { analytics.track("base64_direction", { direction: "decode" }); setDirection("decode"); }}
-              divider
-            >
-              Decode
-            </ToolToggle>
-          </div>
-        </fieldset>
+        <SegmentedControl
+          legend="Direction"
+          value={direction}
+          onChange={(next) => { analytics.track("base64_direction", { direction: next }); setDirection(next); }}
+          options={DIRECTION_OPTIONS}
+        />
       </div>
 
       {/* Input */}
-      <div>
-        <div className="mb-1.5 flex items-center justify-between">
-          <label
-            htmlFor="b64-input"
-            className="text-sm font-medium text-gray-700 dark:text-gray-300"
-          >
-            Input
-          </label>
-          <div className="flex gap-2">
-            <ToolBtn
-              onClick={() => { analytics.track("base64_copy", { section: "input" }); copy(input, "input"); }}
+      <ToolTextarea
+        id="b64-input"
+        label="Input"
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        placeholder={
+          direction === "encode"
+            ? "Enter text to encode\u2026"
+            : "Paste encoded text to decode\u2026"
+        }
+        rows={6}
+        invalid={settledError !== null}
+        describedBy={STATUS_ID}
+        actions={
+          <>
+            <CopyButton
+              label="Copy input"
+              getText={() => input}
+              onClick={() => analytics.track("base64_copy", { section: "input" })}
               disabled={!input}
-            >
-              {copiedKey === "input" ? "Copied!" : "Copy"}
-            </ToolBtn>
+            />
             <ToolBtn onClick={() => setInput("")} disabled={!input}>
               Clear
             </ToolBtn>
-          </div>
-        </div>
-        <textarea
-          id="b64-input"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder={
-            direction === "encode"
-              ? "Enter text to encode\u2026"
-              : "Paste encoded text to decode\u2026"
-          }
-          rows={6}
-          spellCheck={false}
-          autoCapitalize="off"
-          autoCorrect="off"
-          className="w-full resize-y rounded-md border border-gray-500 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400"
-        />
-      </div>
+          </>
+        }
+      />
 
       {/* Middle actions */}
       <div className="flex gap-2">
@@ -162,34 +139,27 @@ export function Base64Tool() {
 
       {/* Output */}
       {output && (
-        <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label
-              htmlFor="b64-output"
-              className="text-sm font-medium text-gray-700 dark:text-gray-300"
-            >
-              Output
-            </label>
-            <ToolBtn
-              onClick={() => { analytics.track("base64_copy", { section: "output" }); copy(output, "output"); }}
+        <ToolTextarea
+          id="b64-output"
+          label="Output"
+          value={output}
+          readOnly
+          rows={6}
+          actions={
+            <CopyButton
+              label="Copy output"
+              getText={() => output}
+              onClick={() => analytics.track("base64_copy", { section: "output" })}
               disabled={!output}
-            >
-              {copiedKey === "output" ? "Copied!" : "Copy"}
-            </ToolBtn>
-          </div>
-          <textarea
-            id="b64-output"
-            value={output}
-            readOnly
-            aria-readonly="true"
-            rows={6}
-            className="w-full resize-y rounded-md border border-gray-500 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-100"
-          />
-        </div>
+            />
+          }
+        />
       )}
 
       {/* Error */}
-      {error && <ToolNotice variant="error">{error}</ToolNotice>}
+      <ToolStatus id={STATUS_ID} variant="error">
+        {settledError}
+      </ToolStatus>
     </div>
   );
 }
