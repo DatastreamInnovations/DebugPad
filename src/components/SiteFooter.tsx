@@ -32,6 +32,9 @@ export function SiteFooter() {
             <Link href="/contact" className={LINK_CLASS}>
               Contact
             </Link>
+            <Link href="/impressum" className={LINK_CLASS}>
+              Impressum
+            </Link>
           </nav>
         </div>
       </div>

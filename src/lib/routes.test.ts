@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { getIndexablePaths } from "./routes";
+import { getIndexablePaths, NOINDEX_PATHS } from "./routes";
 
 const APP_DIR = path.resolve(__dirname, "../app");
 
@@ -16,7 +16,15 @@ function pageRoutes(dir = APP_DIR): string[] {
 }
 
 describe("getIndexablePaths", () => {
-  it("matches the pages that exist under src/app", () => {
-    expect([...getIndexablePaths()].sort()).toEqual(pageRoutes().sort());
+  it("matches the pages that exist under src/app, minus noindex pages", () => {
+    expect([...getIndexablePaths(), ...NOINDEX_PATHS].sort()).toEqual(
+      pageRoutes().sort(),
+    );
+  });
+
+  it("leaves noindex pages out", () => {
+    for (const noindexPath of NOINDEX_PATHS) {
+      expect(getIndexablePaths()).not.toContain(noindexPath);
+    }
   });
 });

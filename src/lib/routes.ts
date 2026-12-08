@@ -11,6 +11,9 @@ const STATIC_PATHS = [
   "/terms",
 ];
 
+/** Pages that exist but carry `noindex`, so they stay out of the sitemap. */
+export const NOINDEX_PATHS = ["/impressum"];
+
 /** Every indexable path of the site. Used to build the sitemap. */
 export function getIndexablePaths(): string[] {
   return [
