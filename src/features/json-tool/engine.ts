@@ -493,6 +493,11 @@ export function repairJson(source: string): Repair | null {
 
     if (token.type === "comment") {
       counts.comment++;
+      // A comment can be the only thing separating two tokens (1/**/2).
+      // Removing it must not join them into a different value.
+      const before = out[out.length - 1] ?? " ";
+      const after = source[token.end] ?? " ";
+      if (isWordChar(before) && isWordChar(after)) out += " ";
     } else if (token.type === "single-quoted") {
       counts["single-quotes"]++;
       out += toDoubleQuoted(token.text);
@@ -513,6 +518,11 @@ export function repairJson(source: string): Repair | null {
 
   if (fixes.length === 0 || validateLossless(out) !== null) return null;
   return { text: out, fixes };
+}
+
+/** Part of a number, literal or word: characters that would fuse if adjacent. */
+function isWordChar(ch: string): boolean {
+  return /[\w$.+-]/.test(ch);
 }
 
 /** Rewrite 'single quoted' as "double quoted", keeping the content's meaning. */

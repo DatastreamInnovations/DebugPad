@@ -318,6 +318,8 @@ export function DataInspectorTool({
                   `Paste ${modeLabel} below. It is checked as you type.`}
                 {status.kind === "empty" && `Paste ${modeLabel} first, or load the sample.`}
                 {(status.kind === "ok" || status.kind === "error") && status.text}
+                {/* The offer below is static markup; say here that it exists. */}
+                {repair && " A repair is available below."}
               </span>
               {errorOffset !== null && (
                 <button

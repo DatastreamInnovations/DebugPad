@@ -44,7 +44,7 @@ describe("detectContent", () => {
     expect(first(b64)).toMatchObject({ kind: "base64-gzip", certain: true });
   });
 
-  it("is certain about Base64 with padding or symbols, or of some length", () => {
+  it("is certain about Base64 that decodes to readable text", () => {
     expect(first("SGVsbG8sIFdvcmxkIQ==")).toMatchObject({ kind: "base64", certain: true });
     expect(first("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9")).toMatchObject({
       kind: "base64",
@@ -55,6 +55,27 @@ describe("detectContent", () => {
   it("is uncertain about a short word that happens to be valid Base64", () => {
     expect(first("password")).toMatchObject({ kind: "base64", certain: false });
     expect(kinds("password")).toEqual(["base64", "text"]);
+  });
+
+  it("does not mistake ordinary text for Base64", () => {
+    // Spaces rule Base64 out entirely.
+    expect(kinds("the quick brown fox jumps over the lazy dog")).toEqual(["text"]);
+    // Valid alphabet, but the bytes are not text: a possibility, not a detection.
+    for (const input of ["550e8400-e29b-41d4-a716-446655440000", "src/app/page", "node_modules"]) {
+      expect(first(input)?.certain, input).toBe(false);
+    }
+  });
+
+  it("recognises Base64URL and Base64 wrapped over lines", () => {
+    expect(first("PDw_Pz8-Pg")).toMatchObject({ kind: "base64", certain: true });
+    expect(first("SGVsbG8s\nIFdvcmxk\r\nIQ==")).toMatchObject({ kind: "base64", certain: true });
+  });
+
+  it("is uncertain about Base64 of binary data", () => {
+    expect(first(btoa("\u0000\u0001\u0002\u00ff\u00fe\u0003"))).toMatchObject({
+      kind: "base64",
+      certain: false,
+    });
   });
 
   it("treats everything else as plain text", () => {

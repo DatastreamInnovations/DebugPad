@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { highlightJson, type HighlightKind } from "./engine";
 
 /* Every colour is at least 4.5:1 on the output pane in both themes. */
@@ -15,8 +16,11 @@ const MAX_HIGHLIGHT_LENGTH = 200_000;
 /**
  * JSON text with syntax colours. The rendered text is exactly `json`:
  * colour is decoration only and carries no information of its own.
+ *
+ * Memoised: the parent re-renders on every keystroke in the input, and
+ * tokenising a large output each time would make typing lag.
  */
-export function JsonHighlight({ json }: { json: string }) {
+export const JsonHighlight = memo(function JsonHighlight({ json }: { json: string }) {
   if (json.length > MAX_HIGHLIGHT_LENGTH) return <>{json}</>;
 
   return (
@@ -32,4 +36,4 @@ export function JsonHighlight({ json }: { json: string }) {
       )}
     </>
   );
-}
+});

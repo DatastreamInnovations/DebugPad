@@ -133,3 +133,12 @@ describe("base64DecodeThenGunzipUtf8", () => {
     }
   });
 });
+
+describe("Base64URL input", () => {
+  it("decodes the URL-safe alphabet, padded or not", () => {
+    // "<<???>>" is PDw/Pz8+Pg== in Base64 and PDw_Pz8-Pg in Base64URL.
+    expect(base64DecodeUtf8("PDw_Pz8-Pg")).toEqual({ ok: true, data: "<<???>>" });
+    expect(base64DecodeUtf8("PDw_Pz8-Pg==")).toEqual({ ok: true, data: "<<???>>" });
+    expect(base64DecodeUtf8("PDw/Pz8+Pg==")).toEqual({ ok: true, data: "<<???>>" });
+  });
+});

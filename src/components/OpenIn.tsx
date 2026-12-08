@@ -5,7 +5,12 @@ import { useRouter } from "next/navigation";
 import { ToolBtn } from "@/components/tool-ui";
 import type { Detection } from "@/lib/detect";
 import { writeHandoff } from "@/lib/handoff";
-import { getToolsAccepting } from "@/lib/tools/registry";
+import { getToolsAccepting, type ContentKind, type ToolMeta } from "@/lib/tools/registry";
+
+/** Tools that can open this kind of content, leaving out the current one. */
+export function getOpenTargets(kind: ContentKind, exclude?: string): ToolMeta[] {
+  return getToolsAccepting(kind).filter((tool) => tool.slug !== exclude);
+}
 
 /**
  * One button per tool that can open `text` as the detected kind.
@@ -25,8 +30,11 @@ export function OpenIn({
   primary?: boolean;
 }) {
   const router = useRouter();
-  const [failed, setFailed] = useState(false);
-  const targets = getToolsAccepting(detection.kind).filter((tool) => tool.slug !== exclude);
+  // The text that could not be handed over. Compared with the current text,
+  // so the message goes away as soon as the user pastes something else.
+  const [failedText, setFailedText] = useState<string | null>(null);
+  const failed = failedText !== null && failedText === text;
+  const targets = getOpenTargets(detection.kind, exclude);
 
   if (targets.length === 0) return null;
 
@@ -40,7 +48,7 @@ export function OpenIn({
             if (writeHandoff({ tool: tool.slug, kind: detection.kind, text })) {
               router.push(`/tools/${tool.slug}`);
             } else {
-              setFailed(true);
+              setFailedText(text);
             }
           }}
         >

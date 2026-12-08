@@ -24,12 +24,12 @@ export default function AccessibilityPage() {
         </p>
         <p>Last updated: 8 December 2026.</p>
 
-        <h2 className={H2_CLASS}>What is checked on every change</h2>
+        <h2 className={H2_CLASS}>What is checked automatically</h2>
         <p>
-          These checks run automatically in a real browser (Chromium) against
-          the built site, on the home page, the tools list, every tool, every
-          guide and every text page. A change that fails one of them is not
-          released.
+          These checks run in a real browser (Chromium) against the built
+          site for every proposed change. Unless a narrower scope is named,
+          a check covers every page: the home page, the tools list, every
+          tool, every guide and every text page.
         </p>
         <ul className="list-disc space-y-1 pl-6">
           <li>
@@ -46,18 +46,23 @@ export default function AccessibilityPage() {
             content.
           </li>
           <li>
-            Every link, button and field shows a focus outline, including in
-            the browser&apos;s forced-colours emulation, where the selected
-            option of a switch also stays distinguishable.
+            Every link, button and field shows a focus outline, also in the
+            browser&apos;s forced-colours emulation.
           </li>
           <li>
-            Every button on a tool has its own accessible name, for example
-            &ldquo;Copy output&rdquo; and &ldquo;Copy input&rdquo;.
+            On every page with a switch between options (the tools and the
+            tools list), the selected option stays distinguishable in
+            forced-colours emulation.
           </li>
           <li>
-            Validation messages appear in a status region that exists before
-            the message does, are linked to the field they describe, and do
-            not interrupt typing.
+            On every tool, each button has its own accessible name, for
+            example &ldquo;Copy output&rdquo; and &ldquo;Copy input&rdquo;.
+          </li>
+          <li>
+            On the JSON Formatter, validation messages appear in a status
+            region that exists before the message does, are linked to the
+            field they describe, and do not interrupt typing. The other tools
+            use the same components but are not each tested for this.
           </li>
           <li>
             The colour pairs used for text and for the edges of controls are

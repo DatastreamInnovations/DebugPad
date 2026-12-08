@@ -233,7 +233,9 @@ export function ToolOutput({
   children?: React.ReactNode;
 }) {
   const labelId = `${id}-label`;
-  const isEmpty = children === undefined || children === null || children === "";
+  // `false` too: callers write {hasOutput && ...}.
+  const isEmpty =
+    children === undefined || children === null || children === false || children === "";
 
   return (
     <div className="flex min-w-0 flex-col">

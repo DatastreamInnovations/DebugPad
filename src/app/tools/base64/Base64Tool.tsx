@@ -176,7 +176,7 @@ export function Base64Tool() {
       />
 
       {/* Decoded data is often another format in turn: offer the next step. */}
-      {direction === "decode" && output && <NextHop text={output} exclude="base64" />}
+      <NextHop text={direction === "decode" ? output : ""} exclude="base64" />
     </div>
   );
 }

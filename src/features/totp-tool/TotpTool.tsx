@@ -438,12 +438,11 @@ export function TotpTool() {
           {shownTimestampError}
         </ToolStatus>
       </div>
-      {uriResult?.ok && (
-        <ToolNotice variant="info">
-          Press Enter to import this otpauth URI.
-        </ToolNotice>
-      )}
-      {computeError && <ToolNotice variant="error">{computeError}</ToolNotice>}
+      {/* Both appear in response to input, so they live in a region that is
+          mounted beforehand and are announced. */}
+      <ToolStatus variant={computeError ? "error" : "info"}>
+        {computeError ?? (uriResult?.ok && "Press Enter to import this otpauth URI.")}
+      </ToolStatus>
 
       {/* Codes */}
       {ready && (

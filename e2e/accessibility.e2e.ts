@@ -73,15 +73,17 @@ for (const path of PAGES) {
   });
 }
 
-test("the skip link is the first tab stop and moves focus to main", async ({ page }) => {
-  await page.goto("/tools/json");
-  await page.keyboard.press("Tab");
-  const skip = page.getByRole("link", { name: "Skip to main content" });
-  await expect(skip).toBeFocused();
-  await expect(skip).toBeInViewport();
-  await page.keyboard.press("Enter");
-  await expect(page.locator("main#main")).toBeFocused();
-});
+for (const path of PAGES) {
+  test(`${path}: the skip link is the first tab stop and moves focus to main`, async ({ page }) => {
+    await page.goto(path);
+    await page.keyboard.press("Tab");
+    const skip = page.getByRole("link", { name: "Skip to main content" });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("main#main")).toBeFocused();
+  });
+}
 
 for (const path of TOOL_PAGES) {
   test(`${path} gives every button a distinct accessible name`, async ({ page }) => {
@@ -97,36 +99,67 @@ for (const path of TOOL_PAGES) {
   });
 }
 
-test("every focused control shows an outline", async ({ page }) => {
-  await page.goto("/tools/totp");
-  await loadSample(page);
-  const missing = await page.evaluate(() => {
-    const controls = [...document.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input, textarea")];
+/** Controls that show no focus outline, on themselves or (card links) on ::after. */
+async function controlsWithoutOutline(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const visible = (style: CSSStyleDeclaration) =>
+      style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2;
+    const controls = [
+      ...document.querySelectorAll<HTMLElement>(
+        "a[href], button:not([disabled]), input, textarea, summary, [tabindex='0']",
+      ),
+    ];
     return controls
       .filter((el) => {
         el.focus({ focusVisible: true } as FocusOptions);
-        const style = getComputedStyle(el);
-        return style.outlineStyle === "none" || parseFloat(style.outlineWidth) < 2;
+        return !visible(getComputedStyle(el)) && !visible(getComputedStyle(el, "::after"));
       })
-      .map((el) => `${el.tagName} ${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}`);
+      .map(
+        (el) =>
+          `${el.tagName} ${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}`,
+      );
   });
-  expect(missing).toEqual([]);
-});
+}
+
+for (const path of PAGES) {
+  test(`${path}: every focused control shows an outline`, async ({ page }) => {
+    await page.goto(path);
+    if (TOOL_PAGES.includes(path)) await loadSample(page);
+    expect(await controlsWithoutOutline(page)).toEqual([]);
+  });
+}
 
 test.describe("forced colours", () => {
   test.use({ forcedColors: "active" });
 
-  test("focus and the selected option stay visible", async ({ page }) => {
-    await page.goto("/tools/totp");
-    const secret = page.getByLabel("Secret", { exact: true });
-    await secret.focus();
-    expect(await secret.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
+  for (const path of PAGES) {
+    test(`${path}: focus stays visible`, async ({ page }) => {
+      await page.goto(path);
+      if (TOOL_PAGES.includes(path)) await loadSample(page);
+      expect(await controlsWithoutOutline(page)).toEqual([]);
+    });
+  }
 
-    const selected = page.locator('main button[aria-pressed="true"]').first();
-    const unselected = page.locator('main button[aria-pressed="false"]').first();
-    const background = (el: Element) => getComputedStyle(el).backgroundColor;
-    expect(await selected.evaluate(background)).not.toBe(await unselected.evaluate(background));
-  });
+  for (const path of ["/tools", "/tools/base64", "/tools/totp", "/tools/data-inspector"]) {
+    test(`${path}: the selected option stays distinguishable`, async ({ page }) => {
+      await page.goto(path);
+      const selected = page.locator('main button[aria-pressed="true"]').first();
+      const unselected = page.locator('main button[aria-pressed="false"]').first();
+      const background = (el: Element) => getComputedStyle(el).backgroundColor;
+      expect(await selected.evaluate(background)).not.toBe(await unselected.evaluate(background));
+    });
+  }
+});
+
+test("every page with a switch between options is in the forced-colours list", async ({ page }) => {
+  const withSwitch: string[] = [];
+  for (const path of PAGES) {
+    await page.goto(path);
+    if (await page.locator("main button[aria-pressed]").count()) withSwitch.push(path);
+  }
+  expect(withSwitch.sort()).toEqual(
+    ["/tools", "/tools/base64", "/tools/totp", "/tools/data-inspector"].sort(),
+  );
 });
 
 test("JSON is checked on paste, and an error keeps the last valid output", async ({ page }) => {
@@ -323,3 +356,29 @@ for (const path of PAGES) {
     expect(leaked).toEqual([]);
   });
 }
+
+test("review regressions: BOM, output placeholder, next hop without a target", async ({ page }) => {
+  await page.goto("/tools/json");
+  // The empty output pane says what will appear in it.
+  await expect(page.getByLabel("Output", { exact: true })).toHaveText("The result appears here.");
+  // A byte-order mark in front of the document is tolerated.
+  await page.getByLabel("JSON Input").fill('\uFEFF{"a":1}');
+  await expect(page.locator("#json-status")).toContainText("Valid JSON");
+
+  // Double-encoded Base64 decodes to Base64: no other tool takes that, so no offer.
+  await page.goto("/tools/base64");
+  await page.getByRole("button", { name: "Decode" }).click();
+  await page.getByLabel("Input", { exact: true }).fill("U0dWc2JHOHNJRmR2Y214a0lRPT0=");
+  await expect(page.getByLabel("Output", { exact: true })).toHaveValue("SGVsbG8sIFdvcmxkIQ==");
+  await expect(page.getByText(/The output looks like/)).toHaveCount(0);
+  // Base64URL is decoded by the tool the home page sends it to.
+  await page.getByLabel("Input", { exact: true }).fill("PDw_Pz8-Pg");
+  await expect(page.getByLabel("Output", { exact: true })).toHaveValue("<<???>>");
+});
+
+test("a UUID on the home page is offered as a choice, not announced as Base64", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/^Paste a JWT/).fill("550e8400-e29b-41d4-a716-446655440000");
+  await expect(page.locator("#paste-status")).toContainText("could be Base64, or plain text");
+  await expect(page.getByRole("button", { name: /^Encode with/ })).toBeVisible();
+});

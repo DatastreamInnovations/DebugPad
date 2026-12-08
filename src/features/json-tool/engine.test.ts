@@ -255,6 +255,14 @@ describe("repairJson", () => {
     ]);
   });
 
+  it("never joins two tokens that only a comment kept apart", () => {
+    // "[1 2]" and "tr ue" are still invalid, so no repair is offered.
+    expect(repairJson("[1/**/2]")).toBeNull();
+    expect(repairJson("[tr/**/ue]")).toBeNull();
+    // Where the comment sat beside punctuation, removal is safe.
+    expect(repairJson("[1/**/,2/* x */]")?.text).toBe("[1,2]");
+  });
+
   it("changes nothing else: numbers and layout survive", () => {
     const repair = repairJson("{\n\tid: 12345678901234567890,\n\tv: 1.0,\n}");
     expect(repair?.text).toBe('{\n\t"id": 12345678901234567890,\n\t"v": 1.0\n}');
