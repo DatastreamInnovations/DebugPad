@@ -22,7 +22,10 @@ export function SiteFooter() {
         </nav>
         <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
           <p>&copy; {new Date().getFullYear()} DebugPad</p>
-          <nav aria-label="Footer" className="flex gap-6">
+          <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+            <Link href="/about" className={LINK_CLASS}>
+              About
+            </Link>
             <Link href="/privacy" className={LINK_CLASS}>
               Privacy
             </Link>

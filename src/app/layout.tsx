@@ -53,9 +53,17 @@ export default function RootLayout({
         className={`${inter.className} flex min-h-screen min-h-dvh flex-col bg-gray-50 text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100`}
       >
         <JsonLd data={websiteSchema()} />
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-gray-900 dark:focus:bg-gray-900 dark:focus:text-gray-100"
+        >
+          Skip to main content
+        </a>
         <ThemeProvider>
           <SiteHeader />
-          <main className="flex-1">{children}</main>
+          <main id="main" tabIndex={-1} className="flex-1 outline-none">
+            {children}
+          </main>
           <SiteFooter />
         </ThemeProvider>
       </body>

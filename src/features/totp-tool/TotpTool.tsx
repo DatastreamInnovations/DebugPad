@@ -51,9 +51,9 @@ const LABEL_CLASS = "text-sm font-medium text-gray-700 dark:text-gray-300";
 const LEGEND_CLASS =
   "mb-1.5 text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400";
 const INPUT_CLASS =
-  "rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400 dark:focus:ring-blue-400";
+  "rounded-md border border-gray-500 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400";
 const READONLY_CLASS =
-  "w-full resize-y rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100";
+  "w-full resize-y rounded-md border border-gray-500 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-100";
 
 /* ------------------------------------------------------------------ */
 /*  Clock                                                              */
@@ -365,7 +365,7 @@ export function TotpTool() {
         <fieldset>
           <legend className={LEGEND_CLASS}>Secret format</legend>
           <div
-            className="inline-flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600"
+            className="inline-flex rounded-md border border-gray-500 dark:border-gray-500"
             role="group"
           >
             {FORMATS.map((f, i) => (
@@ -384,7 +384,7 @@ export function TotpTool() {
         <fieldset>
           <legend className={LEGEND_CLASS}>Algorithm</legend>
           <div
-            className="inline-flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600"
+            className="inline-flex rounded-md border border-gray-500 dark:border-gray-500"
             role="group"
           >
             {ALGORITHMS.map((a, i) => (
@@ -485,17 +485,15 @@ export function TotpTool() {
 
           {remaining !== null && (
             <div className="mt-3">
+              {/* Decorative: the text below carries the countdown, and a
+                  progressbar value changing every second is noisy for
+                  screen readers. */}
               <div
-                role="progressbar"
-                aria-label="Time until the next code"
-                aria-valuemin={0}
-                aria-valuemax={period}
-                aria-valuenow={remaining}
-                aria-valuetext={`${remaining} seconds`}
-                className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"
+                aria-hidden="true"
+                className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700 forced-colors:border forced-colors:border-[CanvasText]"
               >
                 <div
-                  className="h-full rounded-full bg-blue-600 dark:bg-blue-400"
+                  className="h-full rounded-full bg-blue-600 dark:bg-blue-400 forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight]"
                   style={{ width: `${(remaining / period) * 100}%` }}
                 />
               </div>
@@ -533,7 +531,7 @@ export function TotpTool() {
         <ToolBtn
           onClick={toggleAdvanced}
           aria-expanded={advancedOpen}
-          aria-controls="totp-advanced"
+          aria-controls={advancedOpen ? "totp-advanced" : undefined}
         >
           {advancedOpen ? "Hide advanced" : "Show advanced"}
         </ToolBtn>
@@ -632,7 +630,7 @@ export function TotpTool() {
                       aria-label="QR code of the otpauth URI"
                       viewBox={`0 0 ${qr.size} ${qr.size}`}
                       shapeRendering="crispEdges"
-                      className="h-56 w-56 rounded-md border border-gray-300 dark:border-gray-600"
+                      className="h-56 w-56 rounded-md border border-gray-500 dark:border-gray-500"
                     >
                       <rect width={qr.size} height={qr.size} fill="#ffffff" />
                       <path d={qr.path} fill="#000000" />

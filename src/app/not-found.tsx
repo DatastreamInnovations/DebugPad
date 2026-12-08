@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { PageContainer } from "@/components/PageContainer";
 
+export const metadata = {
+  title: "Page not found",
+  robots: { index: false },
+};
+
 export default function NotFound() {
   return (
     <PageContainer>

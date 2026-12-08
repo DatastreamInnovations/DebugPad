@@ -12,7 +12,7 @@ export function ToolBtn(
     <button
       type="button"
       {...props}
-      className="rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+      className="rounded-md border border-gray-500 bg-white min-h-9 px-3 py-1 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:min-h-10 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
     />
   );
 }
@@ -35,11 +35,13 @@ export function ToolToggle({
       onClick={onClick}
       aria-pressed={active}
       className={[
-        "px-3 py-1.5 text-sm font-medium transition-colors",
+        // relative + z-10 on focus keeps the focus ring above the neighbours.
+        "relative px-3 py-1.5 text-sm font-medium transition-colors first:rounded-l-md last:rounded-r-md focus-visible:z-10",
         active
-          ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
+          ? // System colours keep the selected state visible in forced-colors mode.
+            "bg-gray-900 text-white dark:bg-white dark:text-gray-900 forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
           : "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700",
-        divider ? "border-l border-gray-300 dark:border-gray-600" : "",
+        divider ? "border-l border-gray-500 dark:border-gray-500" : "",
       ].join(" ")}
     >
       {children}

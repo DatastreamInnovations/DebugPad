@@ -53,7 +53,7 @@ export function ToolsDirectory({ tools, categories }: ToolsDirectoryProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by name, description, or tag"
-            className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400 dark:focus:ring-blue-400"
+            className="w-full rounded-md border border-gray-500 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400"
           />
         </div>
 
@@ -62,7 +62,7 @@ export function ToolsDirectory({ tools, categories }: ToolsDirectoryProps) {
             Category
           </legend>
           <div
-            className="inline-flex flex-wrap overflow-hidden rounded-md border border-gray-300 dark:border-gray-600"
+            className="inline-flex flex-wrap rounded-md border border-gray-500 dark:border-gray-500"
             role="group"
           >
             <CategoryToggle
@@ -94,7 +94,7 @@ export function ToolsDirectory({ tools, categories }: ToolsDirectoryProps) {
           ))}
         </div>
       ) : (
-        <div className="rounded-lg border border-dashed border-gray-300 px-6 py-12 text-center dark:border-gray-700">
+        <div className="rounded-lg border border-dashed border-gray-500 px-6 py-12 text-center dark:border-gray-700">
           <p className="text-sm text-gray-500 dark:text-gray-400">
             No tools match{" "}
             {query && (
@@ -174,9 +174,9 @@ function CategoryToggle({
       onClick={onClick}
       aria-pressed={active}
       className={[
-        "border-l border-gray-300 px-3 py-1.5 text-sm font-medium transition-colors first:border-l-0 dark:border-gray-600",
+        "relative border-l border-gray-500 px-3 py-1.5 text-sm font-medium transition-colors first:rounded-l-md first:border-l-0 last:rounded-r-md focus-visible:z-10 dark:border-gray-500",
         active
-          ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
+          ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900 forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
           : "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700",
       ].join(" ")}
     >

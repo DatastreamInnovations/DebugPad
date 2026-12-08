@@ -78,7 +78,9 @@ export function JwtTool() {
           placeholder="Paste a JWT token here…"
           rows={4}
           spellCheck={false}
-          className="w-full resize-y rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400 dark:focus:ring-blue-400"
+          autoCapitalize="off"
+          autoCorrect="off"
+          className="w-full resize-y rounded-md border border-gray-500 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400"
         />
         <div className="mt-2 flex gap-2">
           <ToolBtn onClick={() => { analytics.track("jwt_sample"); setInput(generateSampleToken()); }}>
@@ -136,7 +138,12 @@ export function JwtTool() {
             <div className="mb-1.5 flex items-center justify-between">
               <h2 className="text-sm font-medium text-gray-700 dark:text-gray-300">Signature</h2>
             </div>
-            <pre className="overflow-x-auto rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
+            <pre
+              tabIndex={0}
+              role="group"
+              aria-label="Signature"
+              className="overflow-x-auto rounded-md border border-gray-500 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-100"
+            >
               {result.data.signature}
             </pre>
             <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
@@ -172,7 +179,12 @@ function DecodedPanel({
         <h2 className="text-sm font-medium text-gray-700 dark:text-gray-300">{title}</h2>
         <ToolBtn onClick={onCopy}>{copyLabel}</ToolBtn>
       </div>
-      <pre className="overflow-x-auto rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100">
+      <pre
+        tabIndex={0}
+        role="group"
+        aria-label={`${title} JSON`}
+        className="overflow-x-auto rounded-md border border-gray-500 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-100"
+      >
         {json}
       </pre>
       {children}

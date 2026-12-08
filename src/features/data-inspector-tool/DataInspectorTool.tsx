@@ -144,7 +144,7 @@ export function DataInspectorTool() {
           Mode
         </legend>
         <div
-          className="inline-flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600"
+          className="inline-flex rounded-md border border-gray-500 dark:border-gray-500"
           role="group"
         >
           <ToolToggle active={mode === "json"} onClick={() => handleModeSwitch("json")}>
@@ -178,7 +178,9 @@ export function DataInspectorTool() {
           placeholder={mode === "json" ? "Paste JSON here\u2026" : "Paste XML here\u2026"}
           rows={8}
           spellCheck={false}
-          className="w-full resize-y rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400 dark:focus:ring-blue-400"
+          autoCapitalize="off"
+          autoCorrect="off"
+          className="w-full resize-y rounded-md border border-gray-500 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400"
         />
       </div>
 
@@ -218,7 +220,9 @@ export function DataInspectorTool() {
               : "e.g. //book/title/text()"
           }
           spellCheck={false}
-          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400 dark:focus:ring-blue-400"
+          autoCapitalize="off"
+          autoCorrect="off"
+          className="w-full rounded-md border border-gray-500 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder:text-gray-500 focus:border-blue-500 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-blue-400"
         />
       </div>
 
@@ -246,7 +250,7 @@ export function DataInspectorTool() {
             readOnly
             aria-readonly="true"
             rows={8}
-            className="w-full resize-y rounded-md border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+            className="w-full resize-y rounded-md border border-gray-500 bg-gray-50 px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
       )}

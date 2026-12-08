@@ -17,10 +17,10 @@ export default function ImpressumPage() {
     <PageContainer>
       <div>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-          Legal Notice (Impressum)
+          Legal Notice (<span lang="de">Impressum</span>)
         </h1>
         <div className="mt-6 max-w-none space-y-4 text-gray-600 dark:text-gray-400">
-          <h2 className={HEADING_CLASS}>Service provider (Diensteanbieter)</h2>
+          <h2 className={HEADING_CLASS}>Service provider (<span lang="de">Diensteanbieter</span>)</h2>
           <p>
             Sebastian Vonhoff
             <br />
@@ -29,7 +29,7 @@ export default function ImpressumPage() {
             50171 Kerpen, Germany
           </p>
 
-          <h2 className={HEADING_CLASS}>Contact (Kontakt)</h2>
+          <h2 className={HEADING_CLASS}>Contact (<span lang="de">Kontakt</span>)</h2>
           <p>
             Email:{" "}
             <a href="mailto:sebastian.vonhoff@outlook.com" className={LINK_CLASS}>
@@ -37,9 +37,9 @@ export default function ImpressumPage() {
             </a>
           </p>
 
-          <h2 className={HEADING_CLASS}>Editorial content (journalistisch-redaktionelle Angebote)</h2>
+          <h2 className={HEADING_CLASS}>Editorial content (<span lang="de">journalistisch-redaktionelle Angebote</span>)</h2>
           <p>
-            Responsible for content (inhaltlich verantwortlich): Sebastian
+            Responsible for content (<span lang="de">inhaltlich verantwortlich</span>): Sebastian
             Vonhoff (address as above)
           </p>
 
