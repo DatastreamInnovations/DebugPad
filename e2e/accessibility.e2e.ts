@@ -2,6 +2,16 @@ import { expect, test, type Page } from "@playwright/test";
 
 const axeSource = require.resolve("axe-core/axe.min.js");
 
+// The tests also run against the production build before a deploy, which
+// includes the analytics script. Block every request that leaves the local
+// server, so a test run never reports page views or depends on the network.
+test.beforeEach(async ({ page }) => {
+  await page.route(
+    (url) => url.hostname !== "localhost",
+    (route) => route.abort(),
+  );
+});
+
 const TOOLS = ["base64", "jwt", "totp", "data-inspector", "json"];
 
 /** Every page of the site. The accessibility statement says so; keep it true. */

@@ -26,9 +26,11 @@ export default function AccessibilityPage() {
 
         <h2 className={H2_CLASS}>What is checked automatically</h2>
         <p>
-          These checks run in a real browser (Chromium) against the built
-          site for every proposed change. Unless a narrower scope is named,
-          a check covers every page: the home page, the tools list, every
+          These checks run in a real browser (Chromium) for every proposed
+          change, and again on the exact build that is about to be
+          published. If one fails there, that build is not published and the
+          previous version stays online. Unless a narrower scope is named, a
+          check covers every page: the home page, the tools list, every
           tool, every guide and every text page.
         </p>
         <ul className="list-disc space-y-1 pl-6">

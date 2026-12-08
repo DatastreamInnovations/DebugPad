@@ -5,6 +5,11 @@
 # a required status check on PRs, so code reaching main has already
 # passed lint / typecheck / test / build.
 #
+# Accessibility gate: the browser tests run here against the exact build
+# that is about to be published. If they fail, nothing is deployed and
+# the previous version stays live. The public /accessibility page states
+# this, so do not remove the step without changing that page.
+#
 # Required GitHub Actions secrets:
 #   CLOUDFLARE_API_TOKEN  — API token with "Cloudflare Pages: Edit"
 #   CLOUDFLARE_ACCOUNT_ID — Cloudflare account ID
@@ -31,7 +36,7 @@ jobs:
   deploy:
     name: Build & Deploy to Cloudflare Pages
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -52,6 +57,14 @@ jobs:
           NEXT_PUBLIC_ANALYTICS_ENABLED: ${{ vars.NEXT_PUBLIC_ANALYTICS_ENABLED }}
           NEXT_PUBLIC_UMAMI_SRC: ${{ vars.NEXT_PUBLIC_UMAMI_SRC }}
           NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID }}
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Accessibility tests (gate)
+        run: npm run test:e2e
+        env:
+          CI: "true"
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
