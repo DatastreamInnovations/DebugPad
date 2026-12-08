@@ -14,7 +14,7 @@ export default function ContactPage() {
         <p>
           Have feedback, a bug report, or a tool suggestion? Open an issue on{" "}
           <a
-            href="https://github.com"
+            href="https://github.com/DatastreamInnovations/DebugPad/issues"
             target="_blank"
             rel="noopener noreferrer"
             className="text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
